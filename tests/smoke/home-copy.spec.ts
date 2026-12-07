@@ -114,6 +114,12 @@ const visible = (html: string) =>
     .replace(/&amp;/g, "&")
     .replace(/\s+/g, " ");
 
+// Fields Home does not show. `capabilities_button` labelled the old
+// Capabilities PDF's button, which came off on 2026-12-07
+// (old-capabilities-pdf.spec.ts); the field stays for the restyled PDF's
+// Download button, a separate item.
+const UNSHOWN = new Set(["capabilities_button"]);
+
 // Fields Home shows in an attribute, not as text.
 const ATTRIBUTES: Record<string, string> = {
   vosb_logo_alt: "alt",
@@ -126,6 +132,7 @@ test("Home reads the document: every field, in every section", async ({ request 
   const page = html.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<!--[\s\S]*?-->/g, "");
   for (const [field, today] of Object.entries(HOME_COPY)) {
     if (field === "video_title") continue; // mounted only after a visitor engages; below
+    if (UNSHOWN.has(field)) continue;
     if (ATTRIBUTES[field]) {
       expect(page, field).toContain(`${ATTRIBUTES[field]}="Fixture ${field}"`);
     } else if (Array.isArray(today)) {
@@ -139,7 +146,7 @@ test("Home reads the document: every field, in every section", async ({ request 
   // Each field sits where its string sits: in the page's order, so two fields
   // swapped (the hero's and the closing section's "Contact Us", the problem and
   // answer columns) fail. "We'll Get You"'s video title mounts later; skip it.
-  const order = Object.keys(HOME_COPY).filter((f) => f !== "video_title");
+  const order = Object.keys(HOME_COPY).filter((f) => f !== "video_title" && !UNSHOWN.has(f));
   const firstAt = (f: string) => page.search(new RegExp(`Fixture ${f}(?!\\w)`));
   expect(
     [...order].sort((a, b) => firstAt(a) - firstAt(b)),
@@ -147,8 +154,7 @@ test("Home reads the document: every field, in every section", async ({ request 
   ).toEqual(order);
   // The VOSB alt is the hero's logo, not the footer's.
   expect(page).toMatch(/alt="Fixture vosb_logo_alt"[\s\S]*Fixture trusted_text/);
-  // The Capabilities button's accessible name starts with its visible label.
-  expect(page).toContain('aria-label="Fixture capabilities_button (PDF, opens in a new tab)"');
+  expect(page).not.toContain("Fixture capabilities_button");
   // "Getting started"'s steps keep their line break.
   for (const step of ["step_1", "step_2", "step_3"]) {
     expect(page, step).toMatch(new RegExp(`Fixture ${step} 1\\s*<br\\s*/?>\\s*Fixture ${step} 2`));

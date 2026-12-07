@@ -20,6 +20,18 @@
     status = 301
     force = true
 
+# The old Capabilities Statement PDF is down (2026-12-07): it still showed DUNS,
+# "DoD Logistics" and old contract numbers, and Reddoor's 12-03 update told MSOT
+# it had been taken down. The file is deleted from static/; this sends an old
+# bookmark or inbound link to /capabilities, which states the same facts as
+# text, instead of a 404. `force = true` makes it win over any stale file.
+# tests/smoke/old-capabilities-pdf.spec.ts pins this block.
+[[redirects]]
+    from = "/pdfs/MSOT_Capabilities.pdf"
+    to = "/capabilities"
+    status = 301
+    force = true
+
 # Baseline security headers for all responses. No CSP here: this site sets no
 # `csp` in sveltekit.config.js, and the one policy it sends is
 # /slice-simulator's frame-ancestors, from src/hooks.server.ts.
