@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { CODE_BUILT_UIDS } from "../../src/lib/code-routes.js";
-import { empty, SINGLETONS } from "./empty";
+import { empty, emptyCookies, SINGLETONS } from "./empty";
 
 // The old Capabilities Statement PDF is down (Reddoor's 12-03 update to MSOT
 // said so; it still showed DUNS and "DoD Logistics"). No page links it, no
@@ -38,16 +38,28 @@ for (const [label, headers] of [
   });
 }
 
-test("Home's Contact button stands alone where the two buttons were", async ({ request }) => {
-  const html = await (await request.get("/", { headers: empty(...SINGLETONS) })).text();
-  const text = html
-    .replace(/<script[\s\S]*?<\/script>/gi, "")
-    .replace(/<style[\s\S]*?<\/style>/gi, "")
-    .replace(/<[^>]+>/g, " ");
-  expect(text).not.toMatch(/Capabilities Statement/i);
-  expect([...html.matchAll(/href="([^"]*\.pdf)"/gi)].map((m) => m[1])).toEqual([]);
-  expect(html).toMatch(/href="\/contact"[^>]*>[\s\S]*?Contact/);
-});
+// Read from the rendered page, not by stripping tags with a regex (CodeQL
+// flags that pattern as unsafe HTML filtering, even in a test).
+for (const width of [390, 1280]) {
+  test(`at ${width}px Home's Contact button stands alone where the two buttons were`, async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await emptyCookies(context, baseURL);
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.getByRole("link", { name: /Capabilities Statement/i })).toHaveCount(0);
+    const pdfs = await page.locator('a[href$=".pdf" i]').evaluateAll((as) => as.length);
+    expect(pdfs).toBe(0);
+    // The "Your Trusted Partner" box holds one link: Contact Us, on screen.
+    const box = page.locator("h1").locator("xpath=..");
+    const links = box.getByRole("link");
+    await expect(links).toHaveCount(1);
+    await expect(links.first()).toHaveAttribute("href", "/contact");
+    await expect(links.first()).toBeVisible();
+  });
+}
 
 test("no copy of the old PDF ships in static/", () => {
   const found: string[] = [];
