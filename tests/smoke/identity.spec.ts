@@ -187,9 +187,10 @@ test("Home opens with the §12b definition, word for word, in the server HTML", 
 }) => {
   const t = text(await (await request.get("/", { headers: empty(...SINGLETONS) })).text());
   expect(t).toContain(DEFINITION);
-  // §12b: directly under the hero, above "Contact Us / Capabilities Statement".
-  expect(t.indexOf(DEFINITION), "the definition sits above the buttons").toBeLessThan(
-    t.indexOf("Capabilities Statement"),
+  // §12b: directly under the hero, above the box's "Contact Us" (its
+  // "Capabilities Statement" button came off on 2026-12-07 with the old PDF).
+  expect(t.indexOf(DEFINITION), "the definition sits above the button").toBeLessThan(
+    t.indexOf("Contact Us"),
   );
 });
 

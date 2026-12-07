@@ -224,7 +224,6 @@
       "copy\tPage not found": 1
     },
     "src/routes/[[preview=preview]]/+page.svelte": {
-      "copy\t${…} (PDF, opens in a new tab)": 1,
       "image\tbgVideoPlaceholder.jpg": 1,
       "image\tdoctor.jpg": 1,
       "image\tdoctor_mobile.jpg": 1,
@@ -235,7 +234,6 @@
       "image\tvosb_white.svg": 1,
       "link\t/": 1,
       "link\t/contact": 2,
-      "link\t/pdfs/MSOT_Capabilities.pdf": 1,
       "link\t/process": 2,
       "video\t1019997263": 1,
       "video\thttps://player.vimeo.com/video/1019997302?background=1&dnt=1": 1
