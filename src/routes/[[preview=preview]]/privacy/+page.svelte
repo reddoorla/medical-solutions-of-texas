@@ -67,8 +67,8 @@
     </div>
   {:else}
     <p>
-      {owner} ("we") runs this website. This policy explains what information the site collects, why,
-      who else receives it, and the choices you have.
+      {owner} ("we") runs this website. This policy generally explains what information the site collects,
+      why, who else receives it, and some of the choices you have.
     </p>
   {/if}
 
@@ -122,7 +122,10 @@
           </li>
         {/if}
       </ul>
-      <p>We do not sell your personal information.</p>
+      <p>
+        We do not sell your personal information, nor do we knowingly provide it to anyone other
+        than as described herein.
+      </p>
     {/if}
   </section>
 
@@ -137,7 +140,8 @@
       </p>
       <p data-testid="privacy-tracking">
         Some of the services below may collect information about your online activities over time
-        and across different websites.
+        and across different websites. We do not control these service providers but the following
+        is what we understand about their policies and practices.
       </p>
       <ul class="list-disc pl-6 space-y-2">
         {#if has("forms")}
