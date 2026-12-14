@@ -82,8 +82,11 @@ const ENGAGE: Record<string, (page: Page) => Promise<void>> = {
     await page.mouse.up();
   },
   "a wheel turn": (page) => page.mouse.wheel(0, 40),
-  // Along one axis only, so the zero-movement filter must check both.
-  "a mouse move": (page) => page.mouse.move(40, 0),
+  // Along one axis only, so the zero-movement filter must check both. In two
+  // steps, as a real mouse sends a stream of moves: since Chrome 160
+  // (Playwright 1.66) a page's first pointermove reports no movement, and the
+  // filter drops it; Chrome 159 measured it from the mouse's start at (0,0).
+  "a mouse move": (page) => page.mouse.move(40, 0, { steps: 2 }),
 };
 
 for (const [name, engage] of Object.entries(ENGAGE)) {
