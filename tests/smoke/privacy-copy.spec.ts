@@ -323,7 +323,8 @@ test("Privacy reads the document: every field, in page order, with today's class
     "November 4, 2026",
     "runs this website",
     "When you send us the contact form",
-    "We do not sell your personal information.",
+    "We do not sell your personal information, nor do we knowingly provide it to anyone other than as described herein.",
+    "We do not control these service providers",
     "over time and across different websites",
     "Form messages go to Reddoor",
     "Netlify hosts this site",
@@ -362,9 +363,16 @@ test("with every field empty, Privacy shows today's text: headings, date, SEO an
       "Effective",
     ],
     ["When you send us the contact form", "What we collect"],
-    ["We do not sell your personal information.", "How we use it"],
     [
-      "Some of the services below may collect information about your online activities over time and across different websites.",
+      "We do not sell your personal information, nor do we knowingly provide it to anyone other than as described herein.",
+      "How we use it",
+    ],
+    [
+      "This policy generally explains what information the site collects, why, who else receives it, and some of the choices you have.",
+      "Effective",
+    ],
+    [
+      "Some of the services below may collect information about your online activities over time and across different websites. We do not control these service providers but the following is what we understand about their policies and practices.",
       "Who else receives it",
     ],
     ["Form messages go to Reddoor", "Who else receives it"],
