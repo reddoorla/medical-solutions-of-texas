@@ -2197,14 +2197,14 @@ export interface ResourcesPageDocumentDataCatalogsItem {
 	 * title field in *Resources page → the catalogs, in order. Any row here replaces today's two: add them back with their PDFs to keep them, typing the FSS contract number into its title*
 	 *
 	 * - **Field Type**: Text
-	 * - **Placeholder**: Needed, with a file
+	 * - **Placeholder**: Needed for the row to show
 	 * - **API ID Path**: resources_page.catalogs[].title
 	 * - **Documentation**: https://prismic.io/docs/fields/text
 	 */
 	title: prismic.KeyTextField;
 	
 	/**
-	 * file (opens in a new tab) field in *Resources page → the catalogs, in order. Any row here replaces today's two: add them back with their PDFs to keep them, typing the FSS contract number into its title*
+	 * file (opens in a new tab; with no file, the title shows as text) field in *Resources page → the catalogs, in order. Any row here replaces today's two: add them back with their PDFs to keep them, typing the FSS contract number into its title*
 	 *
 	 * - **Field Type**: Link to Media
 	 * - **Placeholder**: *None*
@@ -2222,14 +2222,14 @@ export interface ResourcesPageDocumentDataSuppliersItem {
 	 * title field in *Resources page → the list, in order. Any row here replaces today's one*
 	 *
 	 * - **Field Type**: Text
-	 * - **Placeholder**: Needed, with a file
+	 * - **Placeholder**: Needed for the row to show
 	 * - **API ID Path**: resources_page.suppliers[].title
 	 * - **Documentation**: https://prismic.io/docs/fields/text
 	 */
 	title: prismic.KeyTextField;
 	
 	/**
-	 * file (needed for the row to show; not clickable while this column is greyed out) field in *Resources page → the list, in order. Any row here replaces today's one*
+	 * file (opens in a new tab; with no file, the title shows as text) field in *Resources page → the list, in order. Any row here replaces today's one*
 	 *
 	 * - **Field Type**: Link to Media
 	 * - **Placeholder**: *None*
@@ -2247,14 +2247,14 @@ export interface ResourcesPageDocumentDataGuidesItem {
 	 * title field in *Resources page → the list, in order. Any row here replaces today's one*
 	 *
 	 * - **Field Type**: Text
-	 * - **Placeholder**: Needed, with a file
+	 * - **Placeholder**: Needed for the row to show
 	 * - **API ID Path**: resources_page.guides[].title
 	 * - **Documentation**: https://prismic.io/docs/fields/text
 	 */
 	title: prismic.KeyTextField;
 	
 	/**
-	 * file (needed for the row to show; not clickable while this column is greyed out) field in *Resources page → the list, in order. Any row here replaces today's one*
+	 * file (opens in a new tab; with no file, the title shows as text) field in *Resources page → the list, in order. Any row here replaces today's one*
 	 *
 	 * - **Field Type**: Link to Media
 	 * - **Placeholder**: *None*
@@ -2382,7 +2382,7 @@ interface ResourcesPageDocumentData {
 	 * - **Documentation**: https://prismic.io/docs/fields/repeatable-group
 	 */
 	catalogs: prismic.GroupField<Simplify<ResourcesPageDocumentDataCatalogsItem>>;/**
-	 * heading (this column is shown greyed out, not yet clickable) field in *Resources page*
+	 * heading field in *Resources page*
 	 *
 	 * - **Field Type**: Text
 	 * - **Placeholder**: Leave empty to keep: Suppliers
@@ -2402,7 +2402,7 @@ interface ResourcesPageDocumentData {
 	 * - **Documentation**: https://prismic.io/docs/fields/repeatable-group
 	 */
 	suppliers: prismic.GroupField<Simplify<ResourcesPageDocumentDataSuppliersItem>>;/**
-	 * heading (this column is shown greyed out, not yet clickable) field in *Resources page*
+	 * heading field in *Resources page*
 	 *
 	 * - **Field Type**: Text
 	 * - **Placeholder**: Leave empty to keep: Technique Guides

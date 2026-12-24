@@ -93,13 +93,13 @@
               "type": "Text",
               "config": {
                 "label": "title",
-                "placeholder": "Needed, with a file"
+                "placeholder": "Needed for the row to show"
               }
             },
             "file": {
               "type": "Link",
               "config": {
-                "label": "file (opens in a new tab)",
+                "label": "file (opens in a new tab; with no file, the title shows as text)",
                 "select": "media"
               }
             }
@@ -111,7 +111,7 @@
       "suppliers_heading": {
         "type": "Text",
         "config": {
-          "label": "heading (this column is shown greyed out, not yet clickable)",
+          "label": "heading",
           "placeholder": "Leave empty to keep: Suppliers"
         }
       },
@@ -125,13 +125,13 @@
               "type": "Text",
               "config": {
                 "label": "title",
-                "placeholder": "Needed, with a file"
+                "placeholder": "Needed for the row to show"
               }
             },
             "file": {
               "type": "Link",
               "config": {
-                "label": "file (needed for the row to show; not clickable while this column is greyed out)",
+                "label": "file (opens in a new tab; with no file, the title shows as text)",
                 "select": "media"
               }
             }
@@ -143,7 +143,7 @@
       "guides_heading": {
         "type": "Text",
         "config": {
-          "label": "heading (this column is shown greyed out, not yet clickable)",
+          "label": "heading",
           "placeholder": "Leave empty to keep: Technique Guides"
         }
       },
@@ -157,13 +157,13 @@
               "type": "Text",
               "config": {
                 "label": "title",
-                "placeholder": "Needed, with a file"
+                "placeholder": "Needed for the row to show"
               }
             },
             "file": {
               "type": "Link",
               "config": {
-                "label": "file (needed for the row to show; not clickable while this column is greyed out)",
+                "label": "file (opens in a new tab; with no file, the title shows as text)",
                 "select": "media"
               }
             }
