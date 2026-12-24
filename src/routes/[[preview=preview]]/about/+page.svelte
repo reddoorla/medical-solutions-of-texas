@@ -21,9 +21,8 @@
   let { data } = $props();
   const copy = $derived(data.copy);
 
-  // Today's cards. Each stays until Marketing publishes that person's
-  // team_member document in Prismic (see $lib/team). David Lange's image is
-  // tim.png until Marketing confirms whose face it is.
+  // Today's cards, all silhouettes. Each stays until Marketing publishes that
+  // person's team_member document in Prismic (see $lib/team).
   const CURRENT: CurrentCard[] = [
     { name: "Jon Hood", title: "CEO", headshot: jonHood },
     { name: "David Lange", title: "President", headshot: tim },

@@ -4,6 +4,7 @@
   import BracketButton from "$lib/components/Buttons/BracketButton.svelte";
   import ContentWidth from "$lib/components/ContentWidth/ContentWidth.svelte";
   import Footer from "$lib/components/Footer.svelte";
+  import type { ResourceRow } from "$lib/copy/resources";
 
   // The page's copy and files: the resources_page document over today's, field
   // by field ($lib/copy/resources). The address and phone are `settings`'.
@@ -14,6 +15,44 @@
   // phone it may break there.
   const at = $derived(copy.service_email.indexOf("@"));
 </script>
+
+<!-- A row with a file links to it; one with no file yet is its title as text,
+     in a lighter weight and with no download icon. -->
+{#snippet column(heading: string, list: ResourceRow[])}
+  <div class="md:w-[calc(33%-20px)] flex flex-col mt-12 md:mt-0">
+    <h3 class="text-dark mb-14">{heading}</h3>
+    {#each list as row, i (i)}
+      <div
+        class="text-dark w-full border-t-2 border-dark flex flex-row justify-between items-center py-5"
+        data-testid="resource-row"
+      >
+        {#if row.file}
+          <a href={row.file} class="bump" target="_blank" rel="noopener noreferrer">
+            <h4 class="text-dark hover:opacity-90 transition-opacity">
+              {row.title}
+            </h4>
+            <span class="sr-only">(opens in a new tab)</span>
+          </a>
+          <a
+            href={row.file}
+            class="negative-bump"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Download {row.title} (opens in a new tab)"
+          >
+            <Download
+              size={24}
+              strokeWidth={1.5}
+              class="text-dark opacity-40 hover:opacity-90 transition-opacity"
+            />
+          </a>
+        {:else}
+          <h4 class="text-dark font-normal">{row.title}</h4>
+        {/if}
+      </div>
+    {/each}
+  </div>
+{/snippet}
 
 <section class="h-96 bg-mid py-10">
   <ContentWidth class="h-full flex flex-col justify-end">
@@ -57,66 +96,9 @@
 </section>
 <section class="bg-mid pt-24">
   <ContentWidth class="flex flex-col md:flex-row justify-between py-10">
-    <div class="md:w-[calc(33%-20px)] flex flex-col mt-12 md:mt-0">
-      <h3 class="text-dark mb-14">{copy.catalogs_heading}</h3>
-      {#each copy.catalogs as row, i (i)}
-        <div
-          class="text-dark w-full border-t-2 border-dark flex flex-row justify-between items-center py-5"
-        >
-          <a href={row.file} class="bump" target="_blank" rel="noopener noreferrer">
-            <h4 class="text-dark hover:opacity-90 transition-opacity">
-              {row.title}
-            </h4>
-          </a>
-          <a href={row.file} class="negative-bump" target="_blank" rel="noopener noreferrer">
-            <Download
-              size={24}
-              strokeWidth={1.5}
-              class="text-dark opacity-40 hover:opacity-90 transition-opacity"
-            />
-          </a>
-        </div>
-      {/each}
-    </div>
-    <div class="md:w-[calc(33%-20px)] flex flex-col mt-12 md:mt-0 pointer-events-none">
-      <h3 class="text-dark mb-14">{copy.suppliers_heading}</h3>
-      {#each copy.suppliers as row, i (i)}
-        <div
-          class="text-dark/65 w-full border-t-2 border-dark flex flex-row justify-between items-center py-5"
-        >
-          <a href={row.file} class="bump" target="_blank" rel="noopener noreferrer">
-            <h4 class=" hover:opacity-90 transition-opacity">{row.title}</h4>
-          </a>
-          <a href={row.file} class="negative-bump" target="_blank" rel="noopener noreferrer">
-            <Download
-              size={24}
-              strokeWidth={1.5}
-              class="opacity-0 hover:opacity-90 transition-opacity"
-            />
-          </a>
-        </div>
-      {/each}
-    </div>
-    <div class="md:w-[calc(33%-20px)] flex flex-col mt-12 md:mt-0 pointer-events-none">
-      <h3 class="text-dark mb-14">{copy.guides_heading}</h3>
-
-      {#each copy.guides as row, i (i)}
-        <div
-          class="text-dark/65 w-full border-t-2 border-dark flex flex-row justify-between items-center py-5"
-        >
-          <a href={row.file} class="bump" target="_blank" rel="noopener noreferrer">
-            <h4 class=" hover:opacity-90 transition-opacity">{row.title}</h4>
-          </a>
-          <a href={row.file} class="negative-bump" target="_blank" rel="noopener noreferrer">
-            <Download
-              size={24}
-              strokeWidth={1.5}
-              class="opacity-0 hover:opacity-90 transition-opacity"
-            />
-          </a>
-        </div>
-      {/each}
-    </div>
+    {@render column(copy.catalogs_heading, copy.catalogs)}
+    {@render column(copy.suppliers_heading, copy.suppliers)}
+    {@render column(copy.guides_heading, copy.guides)}
   </ContentWidth>
 </section>
 <Footer />

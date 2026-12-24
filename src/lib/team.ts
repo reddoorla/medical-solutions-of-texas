@@ -15,7 +15,11 @@ export type TeamCard = {
   name: string;
   title: string;
   headshot: string;
-  /** §8: "[Full name], [Title], Medical Solutions of Texas." */
+  /**
+   * §8: "[Full name], [Title], Medical Solutions of Texas.", for a real
+   * headshot from Prismic. Empty for a silhouette, which pictures no one; the
+   * name and title are text on the card.
+   */
   alt: string;
   /** Shown under the card's name, only when Marketing has written one. */
   bio?: RichTextField;
@@ -58,7 +62,7 @@ export function buildTeam(
   current.forEach((c, i) => {
     cards.set(nameKey(c.name), {
       ...c,
-      alt: teamAlt(c.name, c.title),
+      alt: "",
       order: i + 1,
       placed: false,
       fromDoc: false,
@@ -71,20 +75,17 @@ export function buildTeam(
     const today = cards.get(key);
     if (today?.fromDoc) continue;
     const title = d.data.job_title?.trim() || today?.title || "";
-    const headshot =
-      asImageSrc(d.data.headshot, {
-        w: 768,
-        h: 768,
-        fit: "crop",
-        auto: ["format", "compress"],
-      }) ??
-      today?.headshot ??
-      placeholder;
+    const photo = asImageSrc(d.data.headshot, {
+      w: 768,
+      h: 768,
+      fit: "crop",
+      auto: ["format", "compress"],
+    });
     cards.set(key, {
       name,
       title,
-      headshot,
-      alt: teamAlt(name, title),
+      headshot: photo ?? today?.headshot ?? placeholder,
+      alt: photo ? teamAlt(name, title) : "",
       bio: isFilled.richText(d.data.bio) ? d.data.bio : undefined,
       linkedin: isFilled.link(d.data.linkedin) ? (d.data.linkedin.url ?? undefined) : undefined,
       // A document with no order keeps the person's place in today's list.
