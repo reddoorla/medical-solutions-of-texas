@@ -31,6 +31,7 @@
             <h4 class="text-dark hover:opacity-90 transition-opacity">
               {row.title}
             </h4>
+            <span class="sr-only">(opens in a new tab)</span>
           </a>
           <a
             href={row.file}

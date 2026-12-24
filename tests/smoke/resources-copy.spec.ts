@@ -205,13 +205,18 @@ test("a row with no file is text; a row with one is two links a screen reader ca
   const guide = row("Technique Guide");
   await expect(guide).toHaveCount(1);
   await expect(guide.locator("a, button, [href], [tabindex], svg")).toHaveCount(0);
+  await expect(guide).not.toHaveAttribute("tabindex");
 
   for (const [title, file] of [
     ["Commercial Catalog", "/pdfs/MSOT_CommercialCatalog.pdf"],
     ["Catalog", "/pdfs/MSOT_CommercialCatalog.pdf"],
   ]) {
     await expect(row(title), title).toHaveCount(1);
-    for (const name of [title, `Download ${title} (opens in a new tab)`]) {
+    await expect(row(title).locator("svg"), title).not.toHaveCSS("opacity", "0");
+    for (const name of [
+      `${title} (opens in a new tab)`,
+      `Download ${title} (opens in a new tab)`,
+    ]) {
       const link = row(title).getByRole("link", { name, exact: true });
       await expect(link, name).toHaveAttribute("href", file);
       await expect(link, name).toHaveAttribute("target", "_blank");

@@ -302,6 +302,13 @@ test("a published document shows its bio and LinkedIn link, and the other cards 
     "Kathy Castro",
   ]);
   await page.goto("/about?team-fixture");
+  // §8's alt text, on the one card with a real headshot; Jon's is a silhouette.
+  const headshot = (card: number) => page.getByTestId("team-card").nth(card).locator("img").last();
+  await expect(headshot(0)).toHaveAttribute(
+    "alt",
+    "Fixture New Hire, Government Accounts Coordinator, Medical Solutions of Texas.",
+  );
+  await expect(headshot(1)).toHaveAttribute("alt", "");
   const jon = page.getByTestId("team-card").nth(1);
   await expect(jon.getByTestId("team-bio")).toHaveText("Fixture bio for Jon Hood.");
   const link = jon.getByRole("link", { name: "LinkedIn profile of Jon Hood (opens in a new tab)" });
