@@ -10,7 +10,7 @@
 // since asImageSrc refuses a relative one. A file field named in `files` links
 // to "/favicon.svg?fixture=<field>", a real file whose address names the field.
 // (Home's predates this: $lib/home-fixture.)
-type Copy = Record<string, string | string[] | Record<string, string>[]>;
+type Copy = Record<string, string | string[] | Record<string, string | null>[]>;
 
 const para = (text: string) => [{ type: "paragraph", text, spans: [] }];
 const picture = (name: string) => ({
@@ -58,7 +58,7 @@ export function pageFixture(
           return [field, para(today.map((_, i) => `Fixture ${field} ${i + 1}`).join("\n"))];
         return [
           field,
-          (today as Record<string, string>[]).map((row, i) =>
+          (today as Record<string, string | null>[]).map((row, i) =>
             Object.fromEntries(
               Object.keys(row).map((k) => [
                 k,

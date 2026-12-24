@@ -1,9 +1,10 @@
 // Resources' copy (src/routes/[[preview=preview]]/resources/+page.svelte),
 // editable in Prismic's `resources_page` document; see $lib/content for how the
 // fallback works. The files are content too: a row is a title and its file, and
-// the charge sheet is a file field, so Marketing can replace a PDF. The address
-// and phone number are the `settings` document's. "Contact Us" and "READ IT"
-// link to the site's own pages, which stay in code.
+// the charge sheet is a file field, so Marketing can replace a PDF. A row with
+// no file yet shows as text, and becomes a link once its file is published. The
+// address and phone number are the `settings` document's. "Contact Us" and
+// "READ IT" link to the site's own pages, which stay in code.
 import { isFilled, type LinkToMediaField } from "@prismicio/client";
 import type { ResourcesPageDocument } from "../../../prismicio-types";
 import { rows, text } from "../content";
@@ -31,15 +32,18 @@ export const RESOURCES_COPY = {
   suppliers_heading: "Suppliers",
   suppliers: [{ title: "Catalog", file: "/pdfs/MSOT_CommercialCatalog.pdf" }],
   guides_heading: "Technique Guides",
-  guides: [{ title: "Technique Guide", file: "/" }],
+  guides: [{ title: "Technique Guide", file: null }],
 };
 
 export type ResourcesCopy = ReturnType<typeof resourcesCopy>;
 
 type Row = { title?: string | null; file?: LinkToMediaField };
 
-/** A filled file field's address; else the code's file. */
-const file = (field: LinkToMediaField | null | undefined, fallback: string) =>
+/** A row as the page shows it: `file` is null until there is one to link to. */
+export type ResourceRow = { title: string; file: string | null };
+
+/** A filled file field's address; else the fallback. */
+const file = <F extends string | null>(field: LinkToMediaField | null | undefined, fallback: F) =>
   isFilled.linkToMedia(field) && field.url ? field.url : fallback;
 
 /**
@@ -48,13 +52,12 @@ const file = (field: LinkToMediaField | null | undefined, fallback: string) =>
  */
 export function resourcesCopy(doc: ResourcesPageDocument | null, fss: string) {
   const d = doc?.data;
-  const list = (group: readonly Row[] | null | undefined, today: typeof RESOURCES_COPY.catalogs) =>
-    rows(
+  const list = (group: readonly Row[] | null | undefined, today: ResourceRow[]) =>
+    rows<Row, ResourceRow>(
       group,
       (r) => {
         const title = text(r.title, "");
-        const href = file(r.file, "");
-        return title && href ? { title, file: href } : null;
+        return title ? { title, file: file(r.file, null) } : null;
       },
       today.map((r) => ({ title: r.title.replace("{fss}", () => fss), file: r.file })),
     );
