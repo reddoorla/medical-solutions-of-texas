@@ -19,7 +19,14 @@ export const TEAM_FIXTURE = [
     data: {
       name: "Fixture New Hire",
       job_title: "Government Accounts Coordinator",
-      headshot: {},
+      headshot: {
+        url: "https://images.prismic.io/msot/fixture.svg?fixture=headshot",
+        alt: null,
+        copyright: null,
+        dimensions: { width: 800, height: 800 },
+        id: "headshot",
+        edit: { x: 0, y: 0, zoom: 1, background: "transparent" },
+      },
       bio: [],
       linkedin: { link_type: "Any" },
       order: 1,

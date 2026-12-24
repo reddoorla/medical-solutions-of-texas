@@ -28,7 +28,8 @@ const names = (cards: { name: string }[]) => cards.map((c) => c.name);
 test("buildTeam: with no documents, today's cards in today's order", () => {
   const cards = buildTeam([], CURRENT, "/placeholder.png");
   expect(names(cards)).toEqual(["Jon Hood", "David Lange", "Kylene Carse"]);
-  expect(cards[1].alt).toBe("David Lange, President, Medical Solutions of Texas.");
+  // A silhouette is no picture of the person, so it has nothing to announce.
+  expect(cards.map((c) => c.alt)).toEqual(["", "", ""]);
   expect(cards[1].bio).toBeUndefined();
 });
 
@@ -53,6 +54,9 @@ test("buildTeam: one published document replaces its card and keeps everyone els
   expect(jon.headshot).toContain("w=768");
   // §8: "WebP or AVIF with a JPG fallback", which Prismic's imgix serves by format.
   expect(jon.headshot).toContain("auto=format");
+  // §8's alt text comes with the real headshot; the others are still silhouettes.
+  expect(jon.alt).toBe("Jon Hood, CEO, Medical Solutions of Texas.");
+  expect(cards[1].alt).toBe("");
   expect(jon.bio).toEqual(BIO);
   expect(jon.linkedin).toBe("https://www.linkedin.com/in/jon-hood");
   expect(cards[1].headshot).toBe("/tim.png");
@@ -77,11 +81,12 @@ test("buildTeam: order places people, a new person is added, nothing is ever emp
   expect(names(cards)).toEqual(["Kylene Carse", "New Hire", "Jon Hood", "David Lange"]);
   const kylene = cards.find((c) => c.name === "Kylene Carse")!;
   expect(kylene.headshot).toBe("/kylene.png");
+  expect(kylene.alt).toBe("");
   expect(kylene.bio).toBeUndefined();
   expect(kylene.linkedin).toBeUndefined();
   const hire = cards.find((c) => c.name === "New Hire")!;
   expect(hire.headshot).toBe("/placeholder.png");
-  expect(hire.alt).toBe("New Hire, Medical Solutions of Texas.");
+  expect(hire.alt).toBe("");
 });
 
 test("buildTeam: the last person in today's list, given order 1, comes first", () => {
@@ -247,7 +252,7 @@ const cardNames = (html: string) =>
     m[1].trim(),
   );
 
-test("until Prismic has team documents, /about shows today's five cards, with §8's alt text and no bio", async ({
+test("until Prismic has team documents, /about shows today's five cards, silhouettes with an empty alt and no bio", async ({
   request,
 }) => {
   const html = await (await request.get("/about")).text();
@@ -265,7 +270,15 @@ test("until Prismic has team documents, /about shows today's five cards, with §
     ["Courtney Alexander", "Government Accounts Coordinator"],
     ["Kathy Castro", "Operations Administrator"],
   ]) {
-    expect(html).toContain(`alt="${name}, ${title}, Medical Solutions of Texas."`);
+    // The name and title are the card's own text, not the silhouette's alt.
+    expect(html).toMatch(new RegExp(`<h5[^>]*>${title}</h5>\\s*<h3[^>]*>${name}\\s*</h3>`));
+  }
+  const cards = html.split('data-testid="team-card"').slice(1);
+  for (const card of cards) {
+    const alts = [...card.split("</h3>")[0].matchAll(/<img\b[^>]*>/g)].map(
+      ([img]) => img.match(/\balt="([^"]*)"/)?.[1],
+    );
+    expect(alts).toEqual(["", ""]);
   }
   expect(html).not.toContain('data-testid="team-bio"');
   expect(html).not.toMatch(/Lorem ipsum/i);
@@ -289,6 +302,13 @@ test("a published document shows its bio and LinkedIn link, and the other cards 
     "Kathy Castro",
   ]);
   await page.goto("/about?team-fixture");
+  // §8's alt text, on the one card with a real headshot; Jon's is a silhouette.
+  const headshot = (card: number) => page.getByTestId("team-card").nth(card).locator("img").last();
+  await expect(headshot(0)).toHaveAttribute(
+    "alt",
+    "Fixture New Hire, Government Accounts Coordinator, Medical Solutions of Texas.",
+  );
+  await expect(headshot(1)).toHaveAttribute("alt", "");
   const jon = page.getByTestId("team-card").nth(1);
   await expect(jon.getByTestId("team-bio")).toHaveText("Fixture bio for Jon Hood.");
   const link = jon.getByRole("link", { name: "LinkedIn profile of Jon Hood (opens in a new tab)" });

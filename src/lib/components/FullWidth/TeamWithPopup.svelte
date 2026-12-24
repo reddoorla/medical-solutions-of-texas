@@ -34,7 +34,7 @@
     name: string;
     title: string;
     headshot?: string;
-    /** The headshot's alt text; defaults to the name. */
+    /** The headshot's alt text, empty for a silhouette; defaults to the name. */
     alt?: string;
     bio?: string;
     /** A Prismic bio, shown under the name on a card with no popup. */

@@ -660,3 +660,19 @@ This merge is the bring-main step before that promotion: `main` c812560 into `st
 **A first guess withdrawn, and one question left open.** The 12-07 entry also saw this test fail locally on unchanged `staging`, and left it for CI to judge. This session first took that for the Chrome 160 behaviour seen early. Nothing supports that. This session's container browser, Chrome 158 (1243), reports 40 for this move under both Playwright clients, and nothing records which browser the 12-07 container ran. Why the test failed locally on 12-07 is unexplained. The CI failures here are Chrome 160 alone.
 
 **What is left.** #227 targets `staging`, so this fix turns it green once it is rebased. #226 targets `main`, which takes only the `staging` → `main` promotion, so it stays red until this fix is promoted. That promotion (#225, open) is the operator's.
+
+## 2026-12-24 — A Resources row with no file is text, and the team silhouettes have an empty alt (#233, branch `claude/resources-rows-team-alts`)
+
+**Why.** The 12-22 Reddoor-wide review (F06-44, F06-46) found "Technique Guide" on Resources opening the home page in a new tab, four download-icon links with no accessible name, and five team silhouettes whose alt text announced a named person. The two greyed columns were `pointer-events-none`, which stops a mouse and nothing else: their links stayed in the tab order.
+
+**The row's file decides, not its column.** `RESOURCES_COPY.guides` held `file: "/"` as a stand-in for "no file yet", and `resourcesCopy` dropped a Prismic row that had a title and no file. The live document's guide row is exactly that, so the page fell back to the code's row and its "/" link. A row's `file` is now an address or `null`: `null` renders the title as text, an address renders the links. The day a PDF is published on the guide row, it becomes a link with no code change.
+
+**Suppliers is a working link now, which a visitor will notice.** Its "Catalog" row has a file in Prismic, the same PDF as Catalogs' "Commercial Catalog", and had been greyed out since `82f5c2c` (2026-01-16), whose message does not say why. By the data rule it is live, in the Catalogs column's own style.
+
+**Contrast.** The greyed text measured 2.76:1. Full dark on this khaki is only 5.36:1, and 90% is already 4.39:1, so no fade passes 4.5:1. "Not yet available" is therefore carried by weight (400 against 700) and by the missing icon, not by colour.
+
+**Marketing's §8 alt stays, for real headshots.** The brief's "[Full name], [Title], Medical Solutions of Texas." is one of the specs for the photos Marketing will send. `buildTeam` applies it when a `team_member` document has a headshot, and gives a silhouette an empty alt; the name and title are the card's own text. The 11-05 point-by-point told MSOT the §8 alt was built, with Jon Hood as the example. It still is, but nothing shows it until the first photo arrives.
+
+**Measured.** axe `link-name` on `/resources`: 4 on production, 0 on deploy preview 233, at 1280, 900 and 390, with the analytics hosts blocked. Screenshots and the script are in the workspace's `briefs/2026-12-24-review-workers/evidence/17/`.
+
+**The editor's labels in Prismic are now wrong, and this PR leaves them.** Review round 1 found that `customtypes/resources_page/index.json` still tells an editor that Suppliers and Technique Guides are "shown greyed out, not yet clickable" and that a row needs a file to show. Rewording them changes the model, and the model workflow writes it to Prismic on merge to `main`; the brief allowed no Prismic write. It is filed as an issue. The same round found two mutants alive: `alt=""` hard-coded in the card (no fixture had a real headshot, so nothing checked §8's alt on a page) and a `tabindex` on the text row itself. Both are now red.

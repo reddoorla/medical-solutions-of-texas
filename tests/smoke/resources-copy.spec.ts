@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
-import { empty, fixtureCookie } from "./empty";
+import AxeBuilder from "@axe-core/playwright";
+import { empty, emptyCookies, fixtureCookie } from "./empty";
 import { RESOURCES_COPY, resourcesCopy } from "../../src/lib/copy/resources";
 import type { ResourcesPageDocument } from "../../prismicio-types";
 
@@ -35,7 +36,7 @@ test("resourcesCopy: no document is today's; a filled field wins, field by field
   expect(today.suppliers_heading).toBe("Suppliers");
   expect(today.suppliers).toEqual([{ title: "Catalog", file: "/pdfs/MSOT_CommercialCatalog.pdf" }]);
   expect(today.guides_heading).toBe("Technique Guides");
-  expect(today.guides).toEqual([{ title: "Technique Guide", file: "/" }]);
+  expect(today.guides).toEqual([{ title: "Technique Guide", file: null }]);
   // The FSS title follows settings' number.
   expect(resourcesCopy(null, "NEW-1").catalogs[0].title).toBe("FSS Catalog (Contract # NEW-1)");
 
@@ -53,9 +54,11 @@ test("resourcesCopy: no document is today's; a filled field wins, field by field
   );
   expect(some.charge_file).toBe("https://msot.cdn.prismic.io/msot/charge.pdf");
   expect(some.service_email).toBe("help@example.com");
-  // A row needs a title and a file; the rows replace the whole list.
+  // A row needs a title; with no file yet it stays, as text. The rows replace
+  // the whole list.
   expect(some.catalogs).toEqual([
     { title: "Titled and filed", file: "https://msot.cdn.prismic.io/msot/a.pdf" },
+    { title: "No file", file: null },
   ]);
   expect(some.charge_heading).toBe("CHARGE SHEET");
   expect(some.suppliers).toEqual([{ title: "Catalog", file: "/pdfs/MSOT_CommercialCatalog.pdf" }]);
@@ -181,14 +184,63 @@ test("with every field empty, Resources shows today's words and files", async ({
   for (const title of ["Commercial Catalog", "Catalog", "Technique Guide"]) {
     expect(page, title).toMatch(new RegExp(`<h4[^>]*>\\s*${title}\\s*</h4>`));
   }
-  expect(page).toMatch(/<a href="\/" class="bump"[^>]*>\s*<h4[^>]*>\s*Technique Guide\s*<\/h4>/);
-  // Suppliers and Technique Guides stay greyed out and unclickable.
-  for (const heading of ["Suppliers", "Technique Guides"]) {
-    expect(page, heading).toMatch(
-      new RegExp(`<div class="[^"]*pointer-events-none[^"]*">\\s*<h3[^>]*>${heading}</h3>`),
-    );
-  }
   expect(page).toMatch(/href="\/pdfs\/MSOT_ChargeSheet\.pdf"[^>]*>[\s\S]*?DOWNLOAD/);
   expect([...page.matchAll(/href="\/pdfs\/MSOT_FSSCatalog\.pdf"/g)]).toHaveLength(2);
   expect([...page.matchAll(/href="\/pdfs\/MSOT_CommercialCatalog\.pdf"/g)]).toHaveLength(4);
 });
+
+// F06-44: "Technique Guide" had no file, yet was a link to the home page.
+test("a row with no file is text; a row with one is two links a screen reader can name", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await emptyCookies(context, baseURL);
+  await page.goto("/resources");
+  const row = (title: string) =>
+    page.getByTestId("resource-row").filter({
+      has: page.getByRole("heading", { name: title, exact: true }),
+    });
+
+  const guide = row("Technique Guide");
+  await expect(guide).toHaveCount(1);
+  await expect(guide.locator("a, button, [href], [tabindex], svg")).toHaveCount(0);
+  await expect(guide).not.toHaveAttribute("tabindex");
+
+  for (const [title, file] of [
+    ["Commercial Catalog", "/pdfs/MSOT_CommercialCatalog.pdf"],
+    ["Catalog", "/pdfs/MSOT_CommercialCatalog.pdf"],
+  ]) {
+    await expect(row(title), title).toHaveCount(1);
+    await expect(row(title).locator("svg"), title).not.toHaveCSS("opacity", "0");
+    for (const name of [
+      `${title} (opens in a new tab)`,
+      `Download ${title} (opens in a new tab)`,
+    ]) {
+      const link = row(title).getByRole("link", { name, exact: true });
+      await expect(link, name).toHaveAttribute("href", file);
+      await expect(link, name).toHaveAttribute("target", "_blank");
+      // A real click target: the Suppliers column was once pointer-events-none.
+      await link.click({ trial: true });
+    }
+  }
+});
+
+for (const width of [1280, 900, 390]) {
+  test(`the Resources rows pass axe's link-name and color-contrast at ${width}`, async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await emptyCookies(context, baseURL);
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/resources");
+    await expect(page.getByTestId("resource-row")).toHaveCount(4);
+    const { violations, passes } = await new AxeBuilder({ page })
+      .include('[data-testid="resource-row"]')
+      .withRules(["link-name", "color-contrast"])
+      .analyze();
+    expect(violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.html}`))).toEqual([]);
+    expect(passes.map((p) => p.id).sort()).toEqual(["color-contrast", "link-name"]);
+  });
+}
