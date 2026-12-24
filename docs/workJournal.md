@@ -683,6 +683,6 @@ This merge is the bring-main step before that promotion: `main` c812560 into `st
 
 **What the labels say now.** Both headings are plain "heading". The `title` placeholder in all three lists is "Needed for the row to show". The `file` label in all three is "file (opens in a new tab; with no file, the title shows without a link)". The issue suggested "shows as text"; the review pointed out that a title is always text to someone who does not write code. The review also caught an older slip: "Any row here replaces today's" was untrue of a row with no title, which `resourcesCopy` drops, so the list labels now say "Any row with a title".
 
-**Not live until the promotion.** Only labels and placeholders changed. The model workflow writes them to Prismic when `staging` reaches `main`, so editors see the old wording until #236 merges. The new behaviour ships in the same promotion, so labels and page change together. No test pins these strings; the `prismic-codegen` job only checks that the generated types match the model.
+**Not live until the promotion.** Only labels and placeholders changed. The model workflow writes them to Prismic when `staging` reaches `main`. #236 promoted the new behaviour at 11:37am PT, while this PR was still in CI, so for now the live page has the new behaviour and editors still see the old wording. The next promotion ends that. No test pins these strings; the `prismic-codegen` job only checks that the generated types match the model.
 
 Usage: see ledger, session_013FT5PEuCiJjQ4LVrMvSy1L
