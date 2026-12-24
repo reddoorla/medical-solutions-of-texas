@@ -676,3 +676,13 @@ This merge is the bring-main step before that promotion: `main` c812560 into `st
 **Measured.** axe `link-name` on `/resources`: 4 on production, 0 on deploy preview 233, at 1280, 900 and 390, with the analytics hosts blocked. Screenshots and the script are in the workspace's `briefs/2026-12-24-review-workers/evidence/17/`.
 
 **The editor's labels in Prismic are now wrong, and this PR leaves them.** Review round 1 found that `customtypes/resources_page/index.json` still tells an editor that Suppliers and Technique Guides are "shown greyed out, not yet clickable" and that a row needs a file to show. Rewording them changes the model, and the model workflow writes it to Prismic on merge to `main`; the brief allowed no Prismic write. It is filed as an issue. The same round found two mutants alive: `alt=""` hard-coded in the card (no fixture had a real headshot, so nothing checked §8's alt on a page) and a `tabindex` on the text row itself. Both are now red.
+
+## 2026-12-24 — The Resources labels in Prismic describe what the rows do now (#237, branch `claude/resources-editor-labels`)
+
+**Why.** This corrects the last paragraph of the #233 entry above: the labels it left wrong are now fixed in the model (#234). They said Suppliers and Technique Guides were "shown greyed out, not yet clickable" and that a row needs a file to show. An editor who believed that could add a title with no file, expecting it to stay hidden, and publish it.
+
+**What the labels say now.** Both headings are plain "heading". The `title` placeholder in all three lists is "Needed for the row to show". The `file` label in all three is "file (opens in a new tab; with no file, the title shows without a link)". The issue suggested "shows as text"; the review pointed out that a title is always text to someone who does not write code. The review also caught an older slip: "Any row here replaces today's" was untrue of a row with no title, which `resourcesCopy` drops, so the list labels now say "Any row with a title".
+
+**Not live until the promotion.** Only labels and placeholders changed. The model workflow writes them to Prismic when `staging` reaches `main`, so editors see the old wording until #236 merges. The new behaviour ships in the same promotion, so labels and page change together. No test pins these strings; the `prismic-codegen` job only checks that the generated types match the model.
+
+Usage: see ledger, session_013FT5PEuCiJjQ4LVrMvSy1L

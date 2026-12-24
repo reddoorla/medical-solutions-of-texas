@@ -2190,11 +2190,11 @@ interface ProcessPageDocumentData {
 export type ProcessPageDocument<Lang extends string = string> = prismic.PrismicDocumentWithoutUID<Simplify<ProcessPageDocumentData>, "process_page", Lang>;
 
 /**
- * Item in *Resources page → the catalogs, in order. Any row here replaces today's two: add them back with their PDFs to keep them, typing the FSS contract number into its title*
+ * Item in *Resources page → the catalogs, in order. Any row with a title replaces today's two: add them back with their PDFs to keep them, typing the FSS contract number into its title*
  */
 export interface ResourcesPageDocumentDataCatalogsItem {
 	/**
-	 * title field in *Resources page → the catalogs, in order. Any row here replaces today's two: add them back with their PDFs to keep them, typing the FSS contract number into its title*
+	 * title field in *Resources page → the catalogs, in order. Any row with a title replaces today's two: add them back with their PDFs to keep them, typing the FSS contract number into its title*
 	 *
 	 * - **Field Type**: Text
 	 * - **Placeholder**: Needed for the row to show
@@ -2204,7 +2204,7 @@ export interface ResourcesPageDocumentDataCatalogsItem {
 	title: prismic.KeyTextField;
 	
 	/**
-	 * file (opens in a new tab; with no file, the title shows as text) field in *Resources page → the catalogs, in order. Any row here replaces today's two: add them back with their PDFs to keep them, typing the FSS contract number into its title*
+	 * file (opens in a new tab; with no file, the title shows without a link) field in *Resources page → the catalogs, in order. Any row with a title replaces today's two: add them back with their PDFs to keep them, typing the FSS contract number into its title*
 	 *
 	 * - **Field Type**: Link to Media
 	 * - **Placeholder**: *None*
@@ -2215,11 +2215,11 @@ export interface ResourcesPageDocumentDataCatalogsItem {
 }
 
 /**
- * Item in *Resources page → the list, in order. Any row here replaces today's one*
+ * Item in *Resources page → the list, in order. Any row with a title replaces today's one*
  */
 export interface ResourcesPageDocumentDataSuppliersItem {
 	/**
-	 * title field in *Resources page → the list, in order. Any row here replaces today's one*
+	 * title field in *Resources page → the list, in order. Any row with a title replaces today's one*
 	 *
 	 * - **Field Type**: Text
 	 * - **Placeholder**: Needed for the row to show
@@ -2229,7 +2229,7 @@ export interface ResourcesPageDocumentDataSuppliersItem {
 	title: prismic.KeyTextField;
 	
 	/**
-	 * file (opens in a new tab; with no file, the title shows as text) field in *Resources page → the list, in order. Any row here replaces today's one*
+	 * file (opens in a new tab; with no file, the title shows without a link) field in *Resources page → the list, in order. Any row with a title replaces today's one*
 	 *
 	 * - **Field Type**: Link to Media
 	 * - **Placeholder**: *None*
@@ -2240,11 +2240,11 @@ export interface ResourcesPageDocumentDataSuppliersItem {
 }
 
 /**
- * Item in *Resources page → the list, in order. Any row here replaces today's one*
+ * Item in *Resources page → the list, in order. Any row with a title replaces today's one*
  */
 export interface ResourcesPageDocumentDataGuidesItem {
 	/**
-	 * title field in *Resources page → the list, in order. Any row here replaces today's one*
+	 * title field in *Resources page → the list, in order. Any row with a title replaces today's one*
 	 *
 	 * - **Field Type**: Text
 	 * - **Placeholder**: Needed for the row to show
@@ -2254,7 +2254,7 @@ export interface ResourcesPageDocumentDataGuidesItem {
 	title: prismic.KeyTextField;
 	
 	/**
-	 * file (opens in a new tab; with no file, the title shows as text) field in *Resources page → the list, in order. Any row here replaces today's one*
+	 * file (opens in a new tab; with no file, the title shows without a link) field in *Resources page → the list, in order. Any row with a title replaces today's one*
 	 *
 	 * - **Field Type**: Link to Media
 	 * - **Placeholder**: *None*
@@ -2373,7 +2373,7 @@ interface ResourcesPageDocumentData {
 	catalogs_heading: prismic.KeyTextField;
 	
 	/**
-	 * the catalogs, in order. Any row here replaces today's two: add them back with their PDFs to keep them, typing the FSS contract number into its title field in *Resources page*
+	 * the catalogs, in order. Any row with a title replaces today's two: add them back with their PDFs to keep them, typing the FSS contract number into its title field in *Resources page*
 	 *
 	 * - **Field Type**: Group
 	 * - **Placeholder**: *None*
@@ -2393,7 +2393,7 @@ interface ResourcesPageDocumentData {
 	suppliers_heading: prismic.KeyTextField;
 	
 	/**
-	 * the list, in order. Any row here replaces today's one field in *Resources page*
+	 * the list, in order. Any row with a title replaces today's one field in *Resources page*
 	 *
 	 * - **Field Type**: Group
 	 * - **Placeholder**: *None*
@@ -2413,7 +2413,7 @@ interface ResourcesPageDocumentData {
 	guides_heading: prismic.KeyTextField;
 	
 	/**
-	 * the list, in order. Any row here replaces today's one field in *Resources page*
+	 * the list, in order. Any row with a title replaces today's one field in *Resources page*
 	 *
 	 * - **Field Type**: Group
 	 * - **Placeholder**: *None*

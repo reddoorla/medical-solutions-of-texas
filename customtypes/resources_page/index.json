@@ -86,7 +86,7 @@
       "catalogs": {
         "type": "Group",
         "config": {
-          "label": "the catalogs, in order. Any row here replaces today's two: add them back with their PDFs to keep them, typing the FSS contract number into its title",
+          "label": "the catalogs, in order. Any row with a title replaces today's two: add them back with their PDFs to keep them, typing the FSS contract number into its title",
           "repeat": true,
           "fields": {
             "title": {
@@ -99,7 +99,7 @@
             "file": {
               "type": "Link",
               "config": {
-                "label": "file (opens in a new tab; with no file, the title shows as text)",
+                "label": "file (opens in a new tab; with no file, the title shows without a link)",
                 "select": "media"
               }
             }
@@ -118,7 +118,7 @@
       "suppliers": {
         "type": "Group",
         "config": {
-          "label": "the list, in order. Any row here replaces today's one",
+          "label": "the list, in order. Any row with a title replaces today's one",
           "repeat": true,
           "fields": {
             "title": {
@@ -131,7 +131,7 @@
             "file": {
               "type": "Link",
               "config": {
-                "label": "file (opens in a new tab; with no file, the title shows as text)",
+                "label": "file (opens in a new tab; with no file, the title shows without a link)",
                 "select": "media"
               }
             }
@@ -150,7 +150,7 @@
       "guides": {
         "type": "Group",
         "config": {
-          "label": "the list, in order. Any row here replaces today's one",
+          "label": "the list, in order. Any row with a title replaces today's one",
           "repeat": true,
           "fields": {
             "title": {
@@ -163,7 +163,7 @@
             "file": {
               "type": "Link",
               "config": {
-                "label": "file (opens in a new tab; with no file, the title shows as text)",
+                "label": "file (opens in a new tab; with no file, the title shows without a link)",
                 "select": "media"
               }
             }
