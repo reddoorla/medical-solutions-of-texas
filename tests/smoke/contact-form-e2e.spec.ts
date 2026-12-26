@@ -12,86 +12,88 @@ let sent: Sent[] = [];
 let answer = 200;
 let ingest: Server;
 
-// One capture server on one port: these run in order, in one worker.
-test.describe.configure({ mode: "serial" });
+test.describe("a sent form", () => {
+  // One capture server on one port: these run in order, in one worker.
+  test.describe.configure({ mode: "serial" });
 
-test.beforeAll(async () => {
-  ingest = createServer((req, res) => {
-    let raw = "";
-    req.on("data", (chunk) => (raw += chunk));
-    req.on("end", () => {
-      sent.push({ url: req.url, headers: req.headers, body: JSON.parse(raw) });
-      res.writeHead(answer, { "content-type": "application/json" });
-      res.end(JSON.stringify(answer === 200 ? { ok: true, id: "sub_test" } : { error: "down" }));
+  test.beforeAll(async () => {
+    ingest = createServer((req, res) => {
+      let raw = "";
+      req.on("data", (chunk) => (raw += chunk));
+      req.on("end", () => {
+        sent.push({ url: req.url, headers: req.headers, body: JSON.parse(raw) });
+        res.writeHead(answer, { "content-type": "application/json" });
+        res.end(JSON.stringify(answer === 200 ? { ok: true, id: "sub_test" } : { error: "down" }));
+      });
+    });
+    await new Promise<void>((resolve, reject) => {
+      ingest.once("error", reject);
+      ingest.listen(Number(process.env.MSOT_INGEST_PORT), "127.0.0.1", resolve);
     });
   });
-  await new Promise<void>((resolve, reject) => {
-    ingest.once("error", reject);
-    ingest.listen(Number(process.env.MSOT_INGEST_PORT), "127.0.0.1", resolve);
+  test.afterAll(() => new Promise((resolve) => ingest.close(resolve)));
+
+  test.beforeEach(async ({ context, baseURL }) => {
+    sent = [];
+    answer = 200;
+    await emptyCookies(context, baseURL);
   });
-});
-test.afterAll(() => new Promise((resolve) => ingest.close(resolve)));
 
-test.beforeEach(async ({ context, baseURL }) => {
-  sent = [];
-  answer = 200;
-  await emptyCookies(context, baseURL);
-});
+  async function send(page: Page, interest?: string) {
+    await page.goto("/contact?utm_source=smoke", { waitUntil: "networkidle" });
+    await page.locator('input[name="email"]').fill("probe@example.com");
+    await page.locator('input[name="name"]').fill("Smoke Test");
+    await page.locator('textarea[name="message"]').fill("End to end");
+    if (interest) await page.locator('select[name="select"]').selectOption(interest);
+    // The action answers a send under 800ms after the page was served as spam:
+    // a success on screen, and nothing forwarded.
+    await page.waitForTimeout(1000);
+    await page.locator('button[type="submit"]').click();
+  }
 
-async function send(page: Page, interest?: string) {
-  await page.goto("/contact?utm_source=smoke", { waitUntil: "networkidle" });
-  await page.locator('input[name="email"]').fill("probe@example.com");
-  await page.locator('input[name="name"]').fill("Smoke Test");
-  await page.locator('textarea[name="message"]').fill("End to end");
-  if (interest) await page.locator('select[name="select"]').selectOption(interest);
-  // The action answers a send under 800ms after the page was served as spam:
-  // a success on screen, and nothing forwarded.
-  await page.waitForTimeout(1000);
-  await page.locator('button[type="submit"]').click();
-}
-
-test("a sent form reaches the ingest with every field, and the visitor is told", async ({
-  page,
-}) => {
-  await send(page, "Both");
-  await expect(page.getByRole("status")).toContainText("your message has been sent");
-  expect(sent).toHaveLength(1);
-  expect(sent[0].url).toBe("/api/forms/msot");
-  expect(sent[0].headers["x-forms-token"]).toBe("smoke-test-token");
-  expect(sent[0].body).toMatchObject({
-    formType: "contact",
-    email: "probe@example.com",
-    name: "Smoke Test",
-    message: "End to end",
-    interest: "Both",
-    sourceUrl: expect.stringMatching(/\/contact\?utm_source=smoke$/),
-  });
-});
-
-test("an untouched interest is not in what the ingest gets", async ({ page }) => {
-  await send(page);
-  await expect(page.getByRole("status")).toContainText("your message has been sent");
-  expect(sent).toHaveLength(1);
-  expect(sent[0].body).not.toHaveProperty("interest");
-});
-
-test("with the ingest down, the visitor sees an error and keeps the form", async ({ page }) => {
-  answer = 503;
-  await send(page);
-  await expect(page.locator("form").getByRole("alert")).toBeVisible();
-  await expect(page.getByRole("status")).toHaveCount(0);
-  expect(sent).toHaveLength(1);
-});
-
-test.describe("without JavaScript", () => {
-  test.use({ javaScriptEnabled: false });
-
-  test("the plain form post carries the same fields", async ({ page }) => {
-    // #118: `name="select"` on an element only hydration adds would be lost here.
-    await send(page, "DoW Contracts");
+  test("a sent form reaches the ingest with every field, and the visitor is told", async ({
+    page,
+  }) => {
+    await send(page, "Both");
     await expect(page.getByRole("status")).toContainText("your message has been sent");
     expect(sent).toHaveLength(1);
-    expect(sent[0].body).toMatchObject({ message: "End to end", interest: "DoW Contracts" });
+    expect(sent[0].url).toBe("/api/forms/msot");
+    expect(sent[0].headers["x-forms-token"]).toBe("smoke-test-token");
+    expect(sent[0].body).toMatchObject({
+      formType: "contact",
+      email: "probe@example.com",
+      name: "Smoke Test",
+      message: "End to end",
+      interest: "Both",
+      sourceUrl: expect.stringMatching(/\/contact\?utm_source=smoke$/),
+    });
+  });
+
+  test("an untouched interest is not in what the ingest gets", async ({ page }) => {
+    await send(page);
+    await expect(page.getByRole("status")).toContainText("your message has been sent");
+    expect(sent).toHaveLength(1);
+    expect(sent[0].body).not.toHaveProperty("interest");
+  });
+
+  test("with the ingest down, the visitor sees an error and keeps the form", async ({ page }) => {
+    answer = 503;
+    await send(page);
+    await expect(page.locator("form").getByRole("alert")).toBeVisible();
+    await expect(page.getByRole("status")).toHaveCount(0);
+    expect(sent).toHaveLength(1);
+  });
+
+  test.describe("without JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("the plain form post carries the same fields", async ({ page }) => {
+      // #118: `name="select"` on an element only hydration adds would be lost here.
+      await send(page, "DoW Contracts");
+      await expect(page.getByRole("status")).toContainText("your message has been sent");
+      expect(sent).toHaveLength(1);
+      expect(sent[0].body).toMatchObject({ message: "End to end", interest: "DoW Contracts" });
+    });
   });
 });
 
