@@ -4,9 +4,9 @@
 // Why not `playwright install --with-deps chromium webkit`: on 2026-12-26 a
 // GitHub runner fetched those packages from azure.archive.ubuntu.com at 69 kB/s
 // and CI sat in the install for 28 minutes; another runner took 2 seconds on the
-// same commit. So each try has a time limit, and after a slow one that mirror is
-// dropped, as reddoor-maintenance's own CI does. If every try fails, so does this:
-// the WebKit checks are never skipped.
+// same commit. So that mirror is dropped first, as reddoor-maintenance's own CI
+// does, and each try has a time limit. If every try fails, so does this: the
+// WebKit checks are never skipped.
 import { spawnSync } from "node:child_process";
 
 const TRIES_MS = [120_000, 300_000, 300_000];
@@ -23,6 +23,9 @@ const install = (/** @type {string[]} */ args, /** @type {number} */ timeout) =>
 const onRunner = Boolean(process.env.CI) && process.platform === "linux";
 const webkit = onRunner ? ["--with-deps", "webkit"] : ["webkit"];
 
+if (onRunner)
+  run("sudo", ["sed", "-i", "/azure\\.archive\\.ubuntu\\.com/d", "/etc/apt/apt-mirrors.txt"]);
+
 if (!install(["chromium"], 300_000)) process.exit(1);
 
 for (const [i, timeout] of TRIES_MS.entries()) {
@@ -34,6 +37,5 @@ for (const [i, timeout] of TRIES_MS.entries()) {
   // The killed install leaves apt running, and it holds the lock.
   run("sudo", ["pkill", "-KILL", "-x", "apt-get"]);
   run("sudo", ["dpkg", "--configure", "-a"]);
-  run("sudo", ["sed", "-i", "/azure\\.archive\\.ubuntu\\.com/d", "/etc/apt/apt-mirrors.txt"]);
 }
 process.exit(1);

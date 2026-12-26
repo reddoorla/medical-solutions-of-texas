@@ -737,13 +737,15 @@ CodeQL runs only on pull requests into `main`, so #242 merged to `staging` witho
 
 Usage: see ledger, session_013FT5PDUPSj8QLejkRZzf7U
 
-## 2026-12-26 — The WebKit install can no longer hold CI (branch `claude/msot-webkit-install`)
+## 2026-12-26 — The WebKit install gets a time limit (branch `claude/msot-webkit-install`)
 
 **What broke.** #243 made `test:smoke` install WebKit with its system packages and gave that no time limit. On the promotion (#245) one CI run spent 28 minutes 29 seconds fetching 118 MB from `azure.archive.ubuntu.com` (69 kB/s), where the other run on the same commit took 2 seconds. The tests were passing when the run was cancelled to read its log; GitHub shows no log while a job runs.
 
-**What hid it.** The 15 or so runs before it were all quick. Maintenance had met the same mirror in October and written it up in its CI workflow.
+**What hid it.** The runs before it were all quick. Maintenance had met the same mirror in October and written it up in its CI workflow.
 
-**The change.** `scripts/install-browsers.mjs` gives each try a limit (2, then 5 and 5 minutes) and drops that mirror after a slow one. If every try fails, the run is red; WebKit is never skipped. Off CI it installs the browsers only, without asking for root.
+**The change.** `scripts/install-browsers.mjs` drops that mirror, then gives each try a limit (2, then 5 and 5 minutes). If every try fails, the run is red; WebKit is never skipped. Off CI it installs the browsers only, without asking for root.
+
+**Not covered.** The shared CI workflow (`reddoorla/.github`) installs Chromium's packages earlier in the job, from the same mirrors, and no limit on it shows in the log. It took 2 minutes in the slow run.
 
 **Not proven on GitHub:** the retry itself. It was run against stand-in `playwright` and `sudo` commands. The next slow mirror will show it.
 
