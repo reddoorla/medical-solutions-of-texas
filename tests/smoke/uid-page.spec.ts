@@ -1,25 +1,31 @@
 import { test, expect } from "@playwright/test";
-import { empty } from "./empty";
+import { addFixtureCookies, empty } from "./empty";
 
 // The `[uid]` catch-all, which renders a Prismic `page` document's slices. No
 // live document has a slice, so until this fixture nothing rendered SliceZone or
 // PrismicRichText, the components @prismicio/svelte's major bumps change (#125).
-test("a Prismic page renders its RichText slice, and carries the footer", async ({ request }) => {
-  const cookie = `${empty().cookie}; msot-uid-fixture=1`;
-  const res = await request.get("/fixture-page", { headers: { cookie } });
-  expect(res.status()).toBe(200);
-  const html = (await res.text())
-    .replace(/<script[\s\S]*?<\/script>/gi, "")
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/\s+/g, " ");
-  expect(html).toMatch(/<h2[^>]*>Fixture slice heading<\/h2>/);
-  expect(html).toMatch(/<strong[^>]*>bold<\/strong>/);
-  expect(html).toMatch(/<a [^>]*href="https:\/\/example\.com\/fixture"[^>]*>linked<\/a>/);
-  // The slice's own label component, not the library's <span class="codespan">.
-  expect(html).toMatch(/<code>code<\/code>/);
-  expect(html).toMatch(/<li[^>]*>Fixture bullet<\/li>/);
-  // The identity footer every other page has (Developer Brief Part 2, §12d; #152).
-  expect(html.match(/data-testid="footer-identity"/g)).toHaveLength(1);
+test.describe("as the server sends it", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("a Prismic page renders its RichText slice, and carries the footer", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await addFixtureCookies(context, baseURL, "uid");
+    const res = await page.goto("/fixture-page");
+    expect(res?.status()).toBe(200);
+    await expect(page.locator("h2", { hasText: /^Fixture slice heading$/ })).toHaveCount(1);
+    await expect(page.locator("strong", { hasText: /^bold$/ })).toHaveCount(1);
+    await expect(
+      page.locator('a[href="https://example.com/fixture"]', { hasText: /^linked$/ }),
+    ).toHaveCount(1);
+    // The slice's own label component, not the library's <span class="codespan">.
+    await expect(page.locator("code", { hasText: /^code$/ })).toHaveCount(1);
+    await expect(page.locator("li", { hasText: /^Fixture bullet$/ })).toHaveCount(1);
+    // The identity footer every other page has (Developer Brief Part 2, §12d; #152).
+    await expect(page.getByTestId("footer-identity")).toHaveCount(1);
+  });
 });
 
 test("without the fixture, an unknown address is still a 404", async ({ request }) => {
