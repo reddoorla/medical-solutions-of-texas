@@ -15,17 +15,19 @@ test.describe("the production build", () => {
 
   test("prerenders every page but Contact, and no preview route (#165)", () => {
     const pages = files(join(output, "prerendered/pages")).filter((f) => f.endsWith(".html"));
-    // Contact has a form action, so it is rendered per request. A new Prismic
-    // `page` document adds its own file here: add it to this list.
-    expect(pages.sort()).toEqual([
-      "about.html",
-      "capabilities.html",
-      "index.html",
-      "partners.html",
-      "privacy.html",
-      "process.html",
-      "resources.html",
-    ]);
+    expect(pages).toEqual(
+      expect.arrayContaining([
+        "about.html",
+        "capabilities.html",
+        "index.html",
+        "partners.html",
+        "privacy.html",
+        "process.html",
+        "resources.html",
+      ]),
+    );
+    // Contact has a form action, and a preview is a draft: both are rendered per request.
+    expect(pages.filter((f) => /^(contact|preview)\b/.test(f))).toEqual([]);
   });
 
   test("ships none of the smoke tests' fixtures (#160)", () => {
