@@ -730,3 +730,9 @@ Usage: see ledger, session_013FT5PDUPSj8QLejkRZzf7U
 **#140's 5px is left as it is.** About's answers start at the exact middle of the row (720.5px at 1440 wide). The old position was the uneven result of the previous flex layout.
 
 Usage: see ledger, session_013FT5PDUPSj8QLejkRZzf7U
+
+## 2026-12-26 — CodeQL on the promotion: three alerts in one new test (branch `claude/msot-uid-dom`)
+
+CodeQL runs only on pull requests into `main`, so #242 merged to `staging` without it and the promotion (#245) was the first to show three high alerts. All three were in `tests/smoke/uid-page.spec.ts`, which stripped scripts and comments from our own page with regular expressions. No visitor input reaches it and it doesn't ship, so nothing was exploitable. The test now reads the page in a browser with scripts off, which needs no stripping.
+
+Usage: see ledger, session_013FT5PDUPSj8QLejkRZzf7U
