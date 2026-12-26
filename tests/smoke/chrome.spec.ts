@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { empty, fixtureCookie } from "./empty";
+import { addFixtureCookies, empty, fixtureCookie } from "./empty";
 
 import { CHROME_COPY, chromeCopy, untitledTitle } from "../../src/lib/copy/chrome";
 import { fill } from "../../src/lib/content";
@@ -134,7 +134,7 @@ test("the logo after the loading screen, and the menu's close button, read it to
   context,
   baseURL,
 }) => {
-  await context.addCookies([{ name: "msot-chrome-fixture", value: "1", url: baseURL! }]);
+  await addFixtureCookies(context, baseURL, "chrome");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/about");
   await expect(page.locator('a[href="/"] > img[alt="Fixture logo_alt"]').first()).toBeVisible({

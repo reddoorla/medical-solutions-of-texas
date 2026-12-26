@@ -696,3 +696,21 @@ Usage: see ledger, session_013FT5PEuCiJjQ4LVrMvSy1L
 **Three specs pinned the old text**: `process-copy`, `process-text` (the answer's opening words) and `process-faq-answers` (the question). `process-text` now looks for the answer's first sentence up to "the VA must apply the Rule of Two", which takes in the part that was legally wrong before. With the old fallback restored, tests in all three go red.
 
 Usage: see ledger, session_013FT5PDUPSj8QLejkRZzf7U
+
+## 2026-12-26 — The test gaps the reviews had filed (branch `claude/msot-test-gaps`)
+
+**Why.** Twelve open issues each named something no test would notice breaking. None of them changes what a visitor sees.
+
+**The contact form is now tested end to end.** Before, a contact action that threw left the whole suite green (#92), because every spec stubbed the action's answer. The form now posts to the real action, which forwards to a server the spec runs. `playwright.config.ts` points `FORMS_INGEST_URL` at that server for every run, which also means no test can reach the real ingest from a shell that has the real address. A post without JavaScript is covered too (#118).
+
+**What still can't be tested here.** SvelteKit's origin check doesn't run under `vite dev`, so "no origin is pinned" is read from the configuration, not from a refused post.
+
+**A console error on a failed send (#92, item 4) harms nothing.** The nightly form probe in maintenance (`src/audits/form-e2e.ts`) reads the console only for Turnstile's messages and a hydration mismatch.
+
+**The privacy check reads code, not comments** (#84). It also lists every other site the code names, so a ninth service fails until someone decides whether the policy needs a line.
+
+**WebKit runs two checks**: no page scrolls sideways (#103), and a mouse move loads Tag Manager (#144, point 3). `test:smoke` installs WebKit with its system packages. WebKit on Linux is Safari's engine, not Safari.
+
+**#140's 5px is left as it is.** About's answers start at the exact middle of the row (720.5px at 1440 wide). The old position was the uneven result of the previous flex layout.
+
+Usage: see ledger, session_013FT5PDUPSj8QLejkRZzf7U

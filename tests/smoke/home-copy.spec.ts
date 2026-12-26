@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { empty, fixtureCookie } from "./empty";
+import { addFixtureCookies, empty, fixtureCookie } from "./empty";
 import { NotFoundError, RepositoryNotFoundError } from "@prismicio/client";
 import { lines, loadSingle, text } from "../../src/lib/content";
 import { HOME_COPY, homeCopy } from "../../src/lib/copy/home";
@@ -199,7 +199,7 @@ test("Home's phone width breaks We'll Get You across lines, from the document", 
   baseURL,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.context().addCookies([{ name: "msot-home-fixture", value: "1", url: baseURL ?? "" }]);
+  await addFixtureCookies(page.context(), baseURL, "home");
   await page.route("**/player.vimeo.com/**", (r) => r.abort());
   await page.goto("/");
   const heading = page.locator("h2", { hasText: "Fixture we_get_1 1" });

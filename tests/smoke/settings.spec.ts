@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { fixtureCookie } from "./empty";
+import { addFixtureCookies, fixtureCookie } from "./empty";
 import { NotFoundError, RepositoryNotFoundError } from "@prismicio/client";
 import {
   CODE_IDENTITY,
@@ -227,7 +227,9 @@ test("the pages read the document: footer, Home, JSON-LD, About, Contact, /capab
   // except the held ECAT pair: its number is not shown, nor its empty line.
   expect(about).not.toContain("FIXTURE-ECAT-JIT");
   expect(about).not.toContain("DLA ECAT Contract");
+  expect(about).toContain("DAPA (Equipment): FIXTURE-DAPA-EQ");
   expect(about).toContain("Fixture Vehicle: FIXTURE-NEW-1");
+  expect(about).toMatch(/©\d{4} Fixture Legal, Inc\. dba Medical Solutions of Texas/);
   expect(about).toContain("Fixture works-with for About.");
   expect(ld).toContain('"sameAs":["https://example.com/fixture-msot"]');
 
@@ -242,12 +244,16 @@ test("the pages read the document: footer, Home, JSON-LD, About, Contact, /capab
   expect(caps).not.toContain("FIXTURE-ECAT-JIT");
   // dt/dd order: the footer reads "UEI … · CAGE", the page "UEI … CAGE".
   expect(caps).toContain("UEI FIXTUREUEI01 CAGE 6ZM08");
+  expect(caps).toContain("DAPA FIXTURE-DAPA-EQ · Equipment");
   expect(caps).toContain("Fixture Vehicle FIXTURE-NEW-1");
 
   // The privacy policy's contact address is the document's email too.
   const privacy = await get("/privacy");
   expect(privacy).toContain('href="mailto:fixture@example.com"');
   expect(privacy).not.toContain("mailto:info@MedicalSolutionsofTX.com");
+  expect(text(privacy)).toContain(
+    "Fixture Legal, Inc., doing business as Medical Solutions of Texas",
+  );
 
   // No page mixes the document's phone with today's. The <meta> tags are left
   // out, and so is SvelteKit's serialized page data, which carries the same
@@ -263,9 +269,21 @@ test("the pages read the document: footer, Home, JSON-LD, About, Contact, /capab
     expect(html, path).not.toContain("833-307-4418");
   }
 
-  await page
-    .context()
-    .addCookies([{ name: "msot-settings-fixture", value: "1", url: baseURL ?? "" }]);
+  await addFixtureCookies(page.context(), baseURL, "settings");
   await page.goto("/no-such-page");
   await expect(page).toHaveTitle("Fixture not found | MSOT");
+});
+
+test("a phone that can't be dialled is printed, with no call link", async ({ request }) => {
+  const headers = { cookie: "msot-settings-fixture=no-dial" };
+  for (const path of ["/about", "/contact", "/capabilities"]) {
+    const html = await (await request.get(path, { headers })).text();
+    expect(text(html), path).toContain("Fixture phone on request");
+    expect(html, path).not.toContain('href="tel:');
+  }
+  // Once in the footer, and once in each of the two pages' own contact lines.
+  for (const path of ["/contact", "/capabilities"]) {
+    const shown = text(await (await request.get(path, { headers })).text());
+    expect(shown.split("Fixture phone on request").length - 1, path).toBe(2);
+  }
 });

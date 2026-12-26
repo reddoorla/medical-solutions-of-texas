@@ -47,6 +47,7 @@ const ABOUT_DOW_BRIDGE = /Department of War \(DoW\),\s+formerly the Department o
 const HOME_KNOWS_ABOUT_DOD = /Department of Defense \(DoD\) medical procurement/;
 
 const DOD = /\bDoD\b|\bD\.O\.D\b|Department of Defense/i;
+const DOW_FIRST = /\bDoW\s*(?:and|&|\+)\s*VA\b/i;
 const END_USER = /\bend[\s-]?users?\b/i;
 const FORMER_STAFF = /Albert Turgon|Tim Watson/i;
 
@@ -86,7 +87,7 @@ function expectCopyRules(text: string, where: string) {
   expect(text, `${where}: DoD outside the Revogen quote`).not.toMatch(DOD);
   expect(text, `${where}: "end user"`).not.toMatch(END_USER);
   expect(text, `${where}: a former staff member`).not.toMatch(FORMER_STAFF);
-  expect(text, `${where}: house order is "VA and DoW"`).not.toMatch(/\bDoW\s*(?:and|&|\+)\s*VA\b/i);
+  expect(text, `${where}: house order is "VA and DoW"`).not.toMatch(DOW_FIRST);
 }
 
 /** Rendered text with every accordion opened, plus alt, aria-label and title values. */
@@ -154,4 +155,17 @@ test("Home's hero exemption covers only the approved line", () => {
     "We work with DoW + VA teams",
   ])
     expect(stripAllowed(bad, "/", true), bad).toMatch(/\bDoW\s*\+\s*VA\b/);
+});
+
+test("the step 03 exemption covers only the approved line, on /process", () => {
+  expect(stripAllowed(STEP_03_APPROVED, "/process", true)).toBe("");
+  expect(stripAllowed(STEP_03_APPROVED, "/", true)).toMatch(DOW_FIRST);
+  for (const bad of [
+    "available to order at DoW and VA treatment facilities.",
+    "Your products become available to order at DoW and VA facilities.",
+    "Your products are available to order at DoW and VA treatment facilities.",
+    // Allowed once: a second copy is new text.
+    `${STEP_03_APPROVED} ${STEP_03_APPROVED}`,
+  ])
+    expect(stripAllowed(bad, "/process", true), bad).toMatch(DOW_FIRST);
 });

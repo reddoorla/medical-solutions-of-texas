@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { empty, fixtureCookie } from "./empty";
+import { addFixtureCookies, empty, fixtureCookie } from "./empty";
 import { PROCESS_COPY, processCopy } from "../../src/lib/copy/process";
 import type { ProcessPageDocument } from "../../prismicio-types";
 
@@ -152,9 +152,7 @@ test("Process's background video is titled from the document, once it mounts", a
   page,
   baseURL,
 }) => {
-  await page
-    .context()
-    .addCookies([{ name: "msot-process-fixture", value: "1", url: baseURL ?? "" }]);
+  await addFixtureCookies(page.context(), baseURL, "process");
   await page.route("**/player.vimeo.com/**", (r) => r.abort());
   await page.goto("/process");
   await expect(async () => {
