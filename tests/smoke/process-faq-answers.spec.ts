@@ -134,7 +134,7 @@ test("Process shows Marketing's five Nov 23 answers word for word, each in its q
     (d.match(/<h4[^>]*>([\s\S]*?)<\/h4>/)?.[1] ?? "").replace(/\s+/g, " ").trim(),
   );
   expect(questions).toEqual([
-    "Why does VOSB status give priority for winning VA and DoW contracts?",
+    "Why does VOSB status give priority for winning VA contracts?",
     "What does our typical timeline look like after winning a contract?",
     ...ANSWERS.map(([q]) => q),
   ]);

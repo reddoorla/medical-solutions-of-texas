@@ -13,7 +13,7 @@ const html = async (request: import("@playwright/test").APIRequestContext, path:
   (await request.get(path, { headers: empty(...SINGLETONS) })).text();
 
 const FAQ_ANSWERS = [
-  "In the 2016 Kingdomware Techs., Inc. v. United States case",
+  "the Supreme Court unanimously held that the VA must apply the Rule of Two",
   "The timeline for this process begins with a medical manufacturer getting approval on the ECAT, typically 45 working days or less.",
 ];
 
