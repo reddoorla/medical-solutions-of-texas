@@ -635,19 +635,19 @@
       display: none;
     }
     /* The words sit 208px above the foot of the screen, and start below the
-       fixed logo, whose box ends at 98px. On a short phone (an iPhone SE, or
-       any phone with its toolbars showing) both don't fit, and the first line
-       used to slide up under the logo (reddoor-maintenance#2302). So the gap at
-       the foot gives way first, down to 48px, and then the hero grows. 572px is
-       the logo's 112px and the words' tallest, 460px, at 320px wide. */
+       fixed logo, whose box ends at 98px. On a short phone (an iPhone SE) both
+       don't fit, and the first line used to slide up under the logo
+       (reddoor-maintenance#2302). So the gap at the foot gives way first, down
+       to 48px, and then the hero grows. 460px is the words' tallest, at 320px
+       wide; the 7rem grows with the logo when the browser's text is larger. */
     .hero,
     .hero-in {
       height: auto;
       min-height: 100vh;
     }
     .hero-in {
-      padding-top: 112px;
-      padding-bottom: clamp(48px, 100vh - 572px, 208px);
+      padding-top: 7rem;
+      padding-bottom: clamp(48px, 100vh - 7rem - 460px, 208px);
     }
   }
   @media (min-width: 769px) {
