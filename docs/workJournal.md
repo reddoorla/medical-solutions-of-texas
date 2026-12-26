@@ -711,4 +711,22 @@ Usage: see ledger, session_013FT5PDUPSj8QLejkRZzf7U
 
 **Smaller ones.** A Resources catalog title fills `{fss}` from a document as it does from code (#178). Home's partner logo is asked for at 700px (#171). A text `src` with a phone image is a type error (#183). Labels in Prismic say which notes can't be blanked, and that Home's second button isn't shown (#165, #217); the model workflow writes those when `staging` reaches `main`.
 
+## 2026-12-26 — The test gaps the reviews had filed (branch `claude/msot-test-gaps`)
+
+**Why.** Twelve open issues each named something no test would notice breaking. None of them changes what a visitor sees.
+
+**The contact form is now tested end to end.** Before, a contact action that threw left the whole suite green (#92), because every spec stubbed the action's answer. The form now posts to the real action, which forwards to a server the spec runs. `playwright.site.config.ts` points `FORMS_INGEST_URL` at that server for every run, which also means no test can reach the real ingest from a shell that has the real address. A post without JavaScript is covered too (#118).
+
+**What still can't be tested here.** SvelteKit's origin check doesn't run under `vite dev`, so "no origin is pinned" is read from the configuration, not from a refused post.
+
+**A console error on a failed send (#92, item 4) harms nothing.** The nightly form probe in maintenance (`src/audits/form-e2e.ts`) reads the console only for Turnstile's messages and a hydration mismatch.
+
+**The privacy check reads code, not comments** (#84). It also lists every other site the code names, so a ninth service fails until someone decides whether the policy needs a line.
+
+**WebKit runs two checks**: no page scrolls sideways (#103), and a mouse move loads Tag Manager (#144, point 3). `test:smoke` installs WebKit with its system packages. WebKit on Linux is Safari's engine, not Safari.
+
+**The site's Playwright additions have their own file.** The review ran maintenance's `sync-configs` on this branch and found it would write the shared `playwright.config.ts` over them, and the WebKit checks would go without a sound.
+
+**#140's 5px is left as it is.** About's answers start at the exact middle of the row (720.5px at 1440 wide). The old position was the uneven result of the previous flex layout.
+
 Usage: see ledger, session_013FT5PDUPSj8QLejkRZzf7U

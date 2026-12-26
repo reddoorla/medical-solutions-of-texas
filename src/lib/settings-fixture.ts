@@ -5,8 +5,9 @@
 // obviously not MSOT's, so a page showing them can only have read the document.
 import type { SettingsDocument } from "../../prismicio-types";
 
-export const SETTINGS_FIXTURE = {
+const SETTINGS_FIXTURE = {
   data: {
+    legal_name: "Fixture Legal, Inc.",
     phone: "512.555.0100",
     uei: "FIXTUREUEI01",
     definition: "Fixture definition for Home.",
@@ -15,9 +16,18 @@ export const SETTINGS_FIXTURE = {
     not_found_title: "Fixture not found | MSOT",
     email: "fixture@example.com",
     ecat_jit: "FIXTURE-ECAT-JIT",
+    dapa_equip: "FIXTURE-DAPA-EQ",
     more_contracts: [{ label: "Fixture Vehicle", value: "FIXTURE-NEW-1" }],
     same_as: [{ url: { link_type: "Web", url: "https://example.com/fixture-msot" } }],
     // One Footer-tab word, so a test sees the menu and footer read this document too.
     privacy_link: "Fixture privacy link",
   },
 } as unknown as SettingsDocument;
+
+/** The document a cookie value names: "no-dial" has a phone that is only words (#157). */
+export const settingsFixture = (cookie: string | undefined): SettingsDocument =>
+  cookie === "no-dial"
+    ? ({
+        data: { ...SETTINGS_FIXTURE.data, phone: "Fixture phone on request" },
+      } as SettingsDocument)
+    : SETTINGS_FIXTURE;

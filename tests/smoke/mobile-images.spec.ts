@@ -15,13 +15,15 @@ test.beforeEach(({ context, baseURL }) => emptyCookies(context, baseURL));
 // one (the Prismic layers and the SVGs, dev and build alike), and always by the natural aspect ratio
 // of what loaded: imagetools' dev URLs are `/@imagetools/<hash>`, with no name.
 type Art = { file?: RegExp; aspect: number };
-type Image = { path: string; selector: string; desktop: Art; mobile: Art };
+// `from`: the first width that gets the desktop art.
+type Image = { path: string; selector: string; from: number; desktop: Art; mobile: Art };
 
 // The timelines' back layers, text-free artwork in Prismic's media library
 // (their words are live text since 11-05; the file names carry the picture).
 const timeline = (n: number): Image => ({
   path: "/",
   selector: `[data-testid="timeline-${n}"] img.back`,
+  from: 769,
   desktop: { file: new RegExp(`_msot-home-timeline${n}-back-textfree`), aspect: 1440 / 650 },
   mobile: { file: new RegExp(`_msot-home-timeline${n}_mobile-back-textfree`), aspect: 359 / 650 },
 });
@@ -33,6 +35,7 @@ const IMAGES: Image[] = [
   {
     path: "/",
     selector: 'section:has(.h1:text-is("let’s get started")) img >> nth=0',
+    from: 1024,
     desktop: { aspect: 6869 / 3784 },
     mobile: { aspect: 3564 / 2752 },
   },
@@ -56,19 +59,17 @@ async function loaded(page: Page, selector: string) {
   }));
 }
 
-for (const [width, kind] of [
-  [390, "mobile"],
-  [1440, "desktop"],
-] as const) {
+// A phone, a desktop, and each side of the two breakpoints (#107).
+for (const width of [390, 768, 769, 1023, 1024, 1440]) {
   test.describe(`at ${width}px`, () => {
     test.use({ viewport: { width, height: 844 } });
 
     for (const path of new Set(IMAGES.map((i) => i.path))) {
-      test(`${path} serves the ${kind} images`, async ({ page }) => {
+      test(`${path} serves each image's art for the width`, async ({ page }) => {
         await page.goto(path, { waitUntil: "load" });
         for (const image of IMAGES.filter((i) => i.path === path)) {
           const { src, aspect } = await loaded(page, image.selector);
-          const want = image[kind];
+          const want = width >= image.from ? image.desktop : image.mobile;
           if (want.file) expect(src, image.selector).toMatch(want.file);
           expect(aspect, `${image.selector} (${src})`).toBeCloseTo(want.aspect, 2);
         }

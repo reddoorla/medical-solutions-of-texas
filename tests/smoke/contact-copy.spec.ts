@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { empty, fixtureCookie } from "./empty";
+import { addFixtureCookies, empty, fixtureCookie } from "./empty";
 import { CONTACT_COPY, contactCopy } from "../../src/lib/copy/contact";
 import type { ContactPageDocument } from "../../prismicio-types";
 
@@ -120,9 +120,7 @@ test("Contact reads the document: every field, in page order", async ({ request 
 });
 
 test("Contact's sent and sending words come from the document", async ({ page, baseURL }) => {
-  await page
-    .context()
-    .addCookies([{ name: "msot-contact-fixture", value: "1", url: baseURL ?? "" }]);
+  await addFixtureCookies(page.context(), baseURL, "contact");
   // Hold the form's POST, to see the button while it sends, then answer it as
   // SvelteKit's action would on success.
   let release: () => void = () => {};

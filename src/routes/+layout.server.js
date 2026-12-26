@@ -24,7 +24,9 @@ export const load = async ({ cookies, fetch }) => {
     import.meta.env.DEV && cookies.get("msot-settings-fixture")
       ? cookies.get("msot-settings-fixture") === "empty"
         ? (await import("$lib/empty-fixture")).emptyFixture("settings")
-        : (await import("$lib/settings-fixture")).SETTINGS_FIXTURE
+        : (await import("$lib/settings-fixture")).settingsFixture(
+            cookies.get("msot-settings-fixture"),
+          )
       : await loadSettings(createClient({ fetch, cookies }), { strict: building });
   const identity = mergeIdentity(settings);
   // The menu and footer words come from the same document ($lib/copy/chrome).

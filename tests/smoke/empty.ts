@@ -51,3 +51,20 @@ export const fixtureCookie = (filled: string) => ({
       .map((p) => `msot-${p}-fixture=empty`),
   ].join("; "),
 });
+
+/**
+ * `fixtureCookie` for page.goto, over whatever `emptyCookies` already set.
+ */
+export const addFixtureCookies = (
+  context: BrowserContext,
+  baseURL: string | undefined,
+  filled: string,
+) => {
+  if (!baseURL) throw new Error("addFixtureCookies: no baseURL");
+  return context.addCookies(
+    fixtureCookie(filled)
+      .cookie.split("; ")
+      .map((c) => c.split("="))
+      .map(([name, value]) => ({ name, value, url: baseURL })),
+  );
+};
