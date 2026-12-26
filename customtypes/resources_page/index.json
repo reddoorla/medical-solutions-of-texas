@@ -86,20 +86,20 @@
       "catalogs": {
         "type": "Group",
         "config": {
-          "label": "the catalogs, in order. Any row here replaces today's two: add them back with their PDFs to keep them, typing the FSS contract number into its title",
+          "label": "the catalogs, in order. Any row with a title replaces today's two: add them back with their PDFs to keep them, typing the FSS contract number into its title",
           "repeat": true,
           "fields": {
             "title": {
               "type": "Text",
               "config": {
                 "label": "title",
-                "placeholder": "Needed, with a file"
+                "placeholder": "Needed for the row to show"
               }
             },
             "file": {
               "type": "Link",
               "config": {
-                "label": "file (opens in a new tab)",
+                "label": "file (opens in a new tab; with no file, the title shows without a link)",
                 "select": "media"
               }
             }
@@ -111,27 +111,27 @@
       "suppliers_heading": {
         "type": "Text",
         "config": {
-          "label": "heading (this column is shown greyed out, not yet clickable)",
+          "label": "heading",
           "placeholder": "Leave empty to keep: Suppliers"
         }
       },
       "suppliers": {
         "type": "Group",
         "config": {
-          "label": "the list, in order. Any row here replaces today's one",
+          "label": "the list, in order. Any row with a title replaces today's one",
           "repeat": true,
           "fields": {
             "title": {
               "type": "Text",
               "config": {
                 "label": "title",
-                "placeholder": "Needed, with a file"
+                "placeholder": "Needed for the row to show"
               }
             },
             "file": {
               "type": "Link",
               "config": {
-                "label": "file (needed for the row to show; not clickable while this column is greyed out)",
+                "label": "file (opens in a new tab; with no file, the title shows without a link)",
                 "select": "media"
               }
             }
@@ -143,27 +143,27 @@
       "guides_heading": {
         "type": "Text",
         "config": {
-          "label": "heading (this column is shown greyed out, not yet clickable)",
+          "label": "heading",
           "placeholder": "Leave empty to keep: Technique Guides"
         }
       },
       "guides": {
         "type": "Group",
         "config": {
-          "label": "the list, in order. Any row here replaces today's one",
+          "label": "the list, in order. Any row with a title replaces today's one",
           "repeat": true,
           "fields": {
             "title": {
               "type": "Text",
               "config": {
                 "label": "title",
-                "placeholder": "Needed, with a file"
+                "placeholder": "Needed for the row to show"
               }
             },
             "file": {
               "type": "Link",
               "config": {
-                "label": "file (needed for the row to show; not clickable while this column is greyed out)",
+                "label": "file (opens in a new tab; with no file, the title shows without a link)",
                 "select": "media"
               }
             }
