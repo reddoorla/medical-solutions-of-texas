@@ -707,7 +707,7 @@ Usage: see ledger, session_013FT5PDUPSj8QLejkRZzf7U
 
 **Prismic pages** (#125, #149, #152). A `page` document built from slices now has the footer, is tested, and can't take an address the site's own routes use. The site's copy of `PrismicPreview` is gone; the package's own loads the version 5 toolbar.
 
-**The build** (#160, #165). The `vite dev` fixtures were in the server bundle, unused. The loads now check `import.meta.env.DEV`, which the bundler can drop, where `dev` from `$app/environment` could not be. The stylesheet no longer takes class names from the Prismic models, the docs or the tests.
+**The build** (#160, #165). The `vite dev` fixtures were in the server bundle, unused. The loads now check `import.meta.env.DEV`, which the bundler can drop, where `dev` from `$app/env` was not. The stylesheet no longer takes class names from the Prismic models, the docs or the tests.
 
 **Smaller ones.** A Resources catalog title fills `{fss}` from a document as it does from code (#178). Home's partner logo is asked for at 700px (#171). A text `src` with a phone image is a type error (#183). Labels in Prismic say which notes can't be blanked, and that Home's second button isn't shown (#165, #217); the model workflow writes those when `staging` reaches `main`.
 
