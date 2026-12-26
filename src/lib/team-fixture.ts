@@ -1,7 +1,7 @@
 // Two team_member documents for the smoke test of the About page's Prismic
 // path (tests/smoke/team.spec.ts), served only by `vite dev` at
 // /about?team-fixture. The prerendered site never reads it: the load function
-// checks `import.meta.env.DEV` first, which is false in every build.
+// checks `import.meta.env.DEV` first, which is false in a production build.
 import type { TeamMemberDocument } from "../../prismicio-types";
 
 export const TEAM_FIXTURE = [

@@ -25,8 +25,8 @@ export async function load({ params, fetch, cookies }) {
 }
 
 // UIDs another route owns: a page built in code, or an address that is not a
-// page (/health, /api, …). Emitting one would fail the build, because the other
-// route answers it (#142, #149).
+// page (/health, /sitemap.xml, …), or the start of one (/api, /dev). Emitting an
+// address another route answers would fail the build (#142, #149).
 const RESERVED_UIDS = [...CODE_BUILT_UIDS, ...OTHER_ROUTE_SEGMENTS];
 
 // Retired page uids: still present as Prismic docs but no longer public. Excluded

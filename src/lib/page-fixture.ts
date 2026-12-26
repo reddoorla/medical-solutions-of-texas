@@ -1,7 +1,7 @@
 // A page singleton document for a smoke test of that page's Prismic path,
 // served only by `vite dev` to a request carrying the page's fixture cookie
 // (`msot-<page>-fixture`). The prerendered site never reads it: each server
-// load checks `import.meta.env.DEV` first, which is false in every build. Every text field
+// load checks `import.meta.env.DEV` first, which is false in a production build. Every text field
 // reads "Fixture <field>", a heading's lines "Fixture <field> 1", "… 2", and a
 // group's rows "Fixture <group> <row> <field>", so a page showing one can only
 // have read the document. An image field named in `images` is a picture at
