@@ -1,4 +1,4 @@
-import { building, dev } from "$app/env";
+import { building } from "$app/env";
 
 import { createClient } from "$lib/prismicio";
 import { loadSingle } from "$lib/content";
@@ -17,7 +17,7 @@ import type { PageServerLoad } from "./$types";
 export const load: PageServerLoad = async ({ fetch, cookies }) => {
   const client = createClient({ fetch, cookies });
   const copy = capabilitiesCopy(
-    dev && cookies.get("msot-capabilities-fixture")
+    import.meta.env.DEV && cookies.get("msot-capabilities-fixture")
       ? cookies.get("msot-capabilities-fixture") === "empty"
         ? (await import("$lib/empty-fixture")).emptyFixture("capabilities_page")
         : ((await import("$lib/page-fixture")).pageFixture(

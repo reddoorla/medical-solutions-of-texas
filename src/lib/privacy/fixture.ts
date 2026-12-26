@@ -1,6 +1,6 @@
 // A privacy_page document for tests/smoke/privacy-copy.spec.ts, served only by
 // `vite dev` behind the `msot-privacy-fixture` cookie (the server load checks
-// `dev` first, which is false in every build). Each text field reads
+// `import.meta.env.DEV` first, which is false in a production build). Each text field reads
 // "Fixture <field>" ($lib/page-fixture), and each section body is a paragraph
 // "Fixture <field>" with a link to "/?fixture=<field>", followed by a bulleted
 // item "Fixture <field> item" and a paragraph naming the settings values as

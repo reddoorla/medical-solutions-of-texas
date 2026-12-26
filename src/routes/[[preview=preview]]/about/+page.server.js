@@ -1,5 +1,5 @@
 import { error } from "@sveltejs/kit";
-import { building, dev } from "$app/env";
+import { building } from "$app/env";
 import { asText } from "@prismicio/client";
 
 import { createClient } from "$lib/prismicio";
@@ -20,7 +20,7 @@ export async function load({ fetch, cookies, url }) {
   // failure, and the build should stop rather than quietly ship old cards.
   // `vite dev` alone can serve a fixture, for the smoke test.
   const team =
-    dev && url.searchParams.has("team-fixture")
+    import.meta.env.DEV && url.searchParams.has("team-fixture")
       ? (await import("$lib/team-fixture")).TEAM_FIXTURE
       : await client.getAllByType("team_member", {
           orderings: [{ field: "my.team_member.order", direction: "asc" }],
@@ -31,7 +31,7 @@ export async function load({ fetch, cookies, url }) {
   // the smoke test, behind a cookie: a query string is refused on prerendered
   // routes, even in dev.
   const copy = aboutCopy(
-    dev && cookies.get("msot-about-fixture")
+    import.meta.env.DEV && cookies.get("msot-about-fixture")
       ? cookies.get("msot-about-fixture") === "empty"
         ? (await import("$lib/empty-fixture")).emptyFixture("about_page")
         : /** @type {import("../../../../prismicio-types").AboutPageDocument} */ (

@@ -4,9 +4,9 @@
   // a page rather than a PDF. The identity values come from $lib/identity, the
   // same source as the footer and Home's JSON-LD.
   //
-  // Not here yet: the "Download PDF" button. The PDF on the site is the old
-  // design (old ZIP, "years of DoD Logistics"); the button comes with the new
-  // PDF, once MSOT says yes to restyling it (decision 2207, 3(b)). The look of
+  // Not here yet: the "Download PDF" button. The old PDF came down on 12-07 and
+  // its URL redirects to this page (#216); the button comes with the new PDF,
+  // once MSOT says yes to restyling it (decision 2207, 3(b)). The look of
   // this page reuses the Privacy Policy's; whether it gets its own design is
   // Erik's call.
   import Footer from "$lib/components/Footer.svelte";

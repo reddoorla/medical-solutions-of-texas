@@ -62,7 +62,7 @@
       "capabilities_button": {
         "type": "Text",
         "config": {
-          "label": "second button (shown in capitals)",
+          "label": "second button (not shown on the page: kept for the new Capabilities PDF)",
           "placeholder": "Leave empty to keep: Capabilities Statement"
         }
       }

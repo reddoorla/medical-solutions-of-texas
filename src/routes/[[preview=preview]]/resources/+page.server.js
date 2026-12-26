@@ -1,5 +1,5 @@
 import { error } from "@sveltejs/kit";
-import { building, dev } from "$app/env";
+import { building } from "$app/env";
 import { asText } from "@prismicio/client";
 
 import { createClient } from "$lib/prismicio";
@@ -19,7 +19,7 @@ export async function load({ fetch, cookies, parent }) {
   // query string is refused on prerendered routes, even in dev.
   const { identity } = await parent();
   const copy = resourcesCopy(
-    dev && cookies.get("msot-resources-fixture")
+    import.meta.env.DEV && cookies.get("msot-resources-fixture")
       ? cookies.get("msot-resources-fixture") === "empty"
         ? (await import("$lib/empty-fixture")).emptyFixture("resources_page")
         : /** @type {import("../../../../prismicio-types").ResourcesPageDocument} */ (

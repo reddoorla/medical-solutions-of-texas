@@ -7,12 +7,12 @@
 // "READ IT" link to the site's own pages, which stay in code.
 import { isFilled, type LinkToMediaField } from "@prismicio/client";
 import type { ResourcesPageDocument } from "../../../prismicio-types";
-import { rows, text } from "../content";
+import { fill, rows, text } from "../content";
 
 /**
  * Today's wording and files: what the page shows with no resources_page
- * document. "{fss}" in a fallback title is the FSS contract number from
- * `settings`, as the page has always shown it.
+ * document. "{fss}" in a title, here or in the document, is the FSS contract
+ * number from `settings`.
  */
 export const RESOURCES_COPY = {
   heading: "Resources",
@@ -48,7 +48,7 @@ const file = <F extends string | null>(field: LinkToMediaField | null | undefine
 
 /**
  * The resources_page document over today's wording, field by field. `fss` is
- * the FSS contract number (`settings`), for the code's FSS catalog title.
+ * the FSS contract number (`settings`), for a title that names {fss}.
  */
 export function resourcesCopy(doc: ResourcesPageDocument | null, fss: string) {
   const d = doc?.data;
@@ -57,9 +57,9 @@ export function resourcesCopy(doc: ResourcesPageDocument | null, fss: string) {
       group,
       (r) => {
         const title = text(r.title, "");
-        return title ? { title, file: file(r.file, null) } : null;
+        return title ? { title: fill(title, { fss }), file: file(r.file, null) } : null;
       },
-      today.map((r) => ({ title: r.title.replace("{fss}", () => fss), file: r.file })),
+      today.map((r) => ({ title: fill(r.title, { fss }), file: r.file })),
     );
   return {
     heading: text(d?.heading, RESOURCES_COPY.heading),

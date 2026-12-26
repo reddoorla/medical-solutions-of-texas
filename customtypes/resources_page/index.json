@@ -86,7 +86,7 @@
       "catalogs": {
         "type": "Group",
         "config": {
-          "label": "the catalogs, in order. Any row with a title replaces today's two: add them back with their PDFs to keep them, typing the FSS contract number into its title",
+          "label": "the catalogs, in order. Any row with a title replaces today's two: add them back with their PDFs to keep them, with {fss} in the title for the FSS contract number in Settings",
           "repeat": true,
           "fields": {
             "title": {

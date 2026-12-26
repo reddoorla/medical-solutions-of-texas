@@ -52,6 +52,12 @@ test("resourcesCopy: no document is today's; a filled field wins, field by field
     }),
     "36F797-25-D-0204",
   );
+  // A document's title may name the number too (#178); an unknown token stays as typed.
+  const named = resourcesCopy(
+    doc({ catalogs: [{ title: "FSS Catalog (Contract # {fss})" }, { title: "{fsss}" }] }),
+    "NEW-1",
+  );
+  expect(named.catalogs.map((r) => r.title)).toEqual(["FSS Catalog (Contract # NEW-1)", "{fsss}"]);
   expect(some.charge_file).toBe("https://msot.cdn.prismic.io/msot/charge.pdf");
   expect(some.service_email).toBe("help@example.com");
   // A row needs a title; with no file yet it stays, as text. The rows replace

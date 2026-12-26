@@ -1,5 +1,5 @@
 import { error } from "@sveltejs/kit";
-import { building, dev } from "$app/env";
+import { building } from "$app/env";
 import { asText } from "@prismicio/client";
 
 import { createClient } from "$lib/prismicio";
@@ -19,7 +19,7 @@ export async function load({ fetch, cookies }) {
   // alone can serve a fixture document, for the smoke test, behind a cookie: a
   // query string is refused on prerendered routes, even in dev.
   const copy = homeCopy(
-    dev && cookies.get("msot-home-fixture")
+    import.meta.env.DEV && cookies.get("msot-home-fixture")
       ? cookies.get("msot-home-fixture") === "empty"
         ? (await import("$lib/empty-fixture")).emptyFixture("home_page")
         : (await import("$lib/home-fixture")).HOME_FIXTURE

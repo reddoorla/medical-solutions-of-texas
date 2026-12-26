@@ -50,7 +50,7 @@ test("/capabilities states the Capabilities Statement as text in the server HTML
   expect([...h.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => text(m[1]).trim())).toEqual([
     "Capabilities Statement",
   ]);
-  // Held: no download until the new PDF (the live one has the old ZIP and DoD line).
+  // Held: no download until the new PDF (the old one, with the old ZIP and DoD line, is down).
   expect(t).not.toMatch(/download/i);
   expect(h).not.toContain("MSOT_Capabilities.pdf");
   expect(t).not.toContain("78232");
