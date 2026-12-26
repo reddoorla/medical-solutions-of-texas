@@ -696,3 +696,19 @@ Usage: see ledger, session_013FT5PEuCiJjQ4LVrMvSy1L
 **Three specs pinned the old text**: `process-copy`, `process-text` (the answer's opening words) and `process-faq-answers` (the question). `process-text` now looks for the answer's first sentence up to "the VA must apply the Rule of Two", which takes in the part that was legally wrong before. With the old fallback restored, tests in all three go red.
 
 Usage: see ledger, session_013FT5PDUPSj8QLejkRZzf7U
+
+## 2026-12-26 — Home's phone headline clears the logo, and ten small issues with it (branch `claude/msot-site-fixes`)
+
+**The headline.** On short phones Home's headline started under the fixed logo. Measured on production: at 375×667 the words began 24px from the top, at 390×664 21px, at 320×658 6px above the screen, while the logo's box ends at 98px. At 390×844 it was clear, which is why a phone emulated at its full height hid it: Safari's own bars take the height away. The block was as tall as the screen with the words pushed to the bottom, so a short screen pushed them up. The words now start 112px down at the least, the space below them gives way first (208px down to 48px), and the hero grows past the screen only when the words need it.
+
+**The interest menu** (#119, the operator, 12-26: blank when nothing is chosen). An untouched form no longer sends "Select Interest". On an iPhone the placeholder is still listed, greyed out, and can't be picked: iOS ignores `hidden` on an option.
+
+**The footer** (#83). The "|" before "Privacy Policy" is typed in Prismic's copyright line, so it is taken off the end and drawn apart. Below 768px the link takes its own line and the "|" goes.
+
+**Prismic pages** (#125, #149, #152). A `page` document built from slices now has the footer, is tested, and can't take an address the site's own routes use. The site's copy of `PrismicPreview` is gone; the package's own loads the version 5 toolbar.
+
+**The build** (#160, #165). The `vite dev` fixtures were in the server bundle, unused. The loads now check `import.meta.env.DEV`, which the bundler can drop, where `dev` from `$app/environment` could not be. The stylesheet no longer takes class names from the Prismic models, the docs or the tests.
+
+**Smaller ones.** A Resources catalog title fills `{fss}` from a document as it does from code (#178). Home's partner logo is asked for at 700px (#171). A text `src` with a phone image is a type error (#183). Labels in Prismic say which notes can't be blanked, and that Home's second button isn't shown (#165, #217); the model workflow writes those when `staging` reaches `main`.
+
+Usage: see ledger, session_013FT5PDUPSj8QLejkRZzf7U
