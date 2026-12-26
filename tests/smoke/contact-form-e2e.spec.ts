@@ -1,11 +1,12 @@
 import { test, expect, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { createServer, type IncomingHttpHeaders, type Server } from "node:http";
 import kitConfig from "../../sveltekit.config.js";
 import { emptyCookies } from "./empty";
 
 // The contact form, end to end (#92): the real form posts to the real action,
 // which forwards to a server this file runs in place of the central ingest
-// (playwright.config.ts points FORMS_INGEST_URL at it). contact-select.spec.ts
+// (playwright.site.config.ts points FORMS_INGEST_URL at it). contact-select.spec.ts
 // stubs the action's answer, so an action that threw would pass there.
 type Sent = { url?: string; headers: IncomingHttpHeaders; body: Record<string, unknown> };
 let sent: Sent[] = [];
@@ -26,10 +27,13 @@ test.describe("a sent form", () => {
         res.end(JSON.stringify(answer === 200 ? { ok: true, id: "sub_test" } : { error: "down" }));
       });
     });
-    await new Promise<void>((resolve, reject) => {
-      ingest.once("error", reject);
-      ingest.listen(Number(process.env.MSOT_INGEST_PORT), "127.0.0.1", resolve);
-    });
+    // The port was picked when the run started, and something else may hold it for a moment.
+    await expect(async () => {
+      await new Promise<void>((resolve, reject) => {
+        ingest.once("error", reject);
+        ingest.listen(Number(process.env.MSOT_INGEST_PORT), "127.0.0.1", resolve);
+      });
+    }).toPass({ timeout: 20_000 });
   });
   test.afterAll(() => new Promise((resolve) => ingest.close(resolve)));
 
@@ -102,6 +106,8 @@ test("no origin is pinned, or the form is refused everywhere but production", ()
   // previews and netlify.app addresses answered 403 (#91). `vite dev` skips the
   // check, so only the setting can be read here.
   expect(kitConfig).not.toHaveProperty("paths.origin");
+  // …and that Vite is given that configuration as it stands.
+  expect(readFileSync("vite.config.ts", "utf8")).toContain("sveltekit(kitConfig)");
 });
 
 test("/health answers with statuses, and never a value", async ({ request }) => {

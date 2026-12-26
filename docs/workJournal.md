@@ -715,7 +715,7 @@ Usage: see ledger, session_013FT5PDUPSj8QLejkRZzf7U
 
 **Why.** Twelve open issues each named something no test would notice breaking. None of them changes what a visitor sees.
 
-**The contact form is now tested end to end.** Before, a contact action that threw left the whole suite green (#92), because every spec stubbed the action's answer. The form now posts to the real action, which forwards to a server the spec runs. `playwright.config.ts` points `FORMS_INGEST_URL` at that server for every run, which also means no test can reach the real ingest from a shell that has the real address. A post without JavaScript is covered too (#118).
+**The contact form is now tested end to end.** Before, a contact action that threw left the whole suite green (#92), because every spec stubbed the action's answer. The form now posts to the real action, which forwards to a server the spec runs. `playwright.site.config.ts` points `FORMS_INGEST_URL` at that server for every run, which also means no test can reach the real ingest from a shell that has the real address. A post without JavaScript is covered too (#118).
 
 **What still can't be tested here.** SvelteKit's origin check doesn't run under `vite dev`, so "no origin is pinned" is read from the configuration, not from a refused post.
 
@@ -724,6 +724,8 @@ Usage: see ledger, session_013FT5PDUPSj8QLejkRZzf7U
 **The privacy check reads code, not comments** (#84). It also lists every other site the code names, so a ninth service fails until someone decides whether the policy needs a line.
 
 **WebKit runs two checks**: no page scrolls sideways (#103), and a mouse move loads Tag Manager (#144, point 3). `test:smoke` installs WebKit with its system packages. WebKit on Linux is Safari's engine, not Safari.
+
+**The site's Playwright additions have their own file.** The review ran maintenance's `sync-configs` on this branch and found it would write the shared `playwright.config.ts` over them, and the WebKit checks would go without a sound.
 
 **#140's 5px is left as it is.** About's answers start at the exact middle of the row (720.5px at 1440 wide). The old position was the uneven result of the previous flex layout.
 

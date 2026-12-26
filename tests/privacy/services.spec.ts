@@ -17,8 +17,8 @@ const sources = sourceFiles("src")
     (p) =>
       // The fixtures are served by `vite dev` alone (tests/smoke/build-output.spec.ts).
       !p.includes("fixture") &&
-      // Nor the policy itself, which names every service.
-      !/[\\/]privacy[\\/]/.test(p),
+      // Nor the policy's own words, which name every service.
+      !p.includes(join("src", "lib", "privacy")),
   )
   .map((path) => maskComments(readFileSync(path, "utf8")));
 const loads = (pattern: RegExp) => sources.some((s) => pattern.test(s));
@@ -65,6 +65,7 @@ const KNOWN_HOSTS = [
   "prismic.io",
   // Only linked to, or named in structured data: nothing loads from them.
   "schema.org",
+  "tools.google.com",
   "www.gsaelibrary.gsa.gov",
   "www.linkedin.com",
   "www.sitemaps.org",
