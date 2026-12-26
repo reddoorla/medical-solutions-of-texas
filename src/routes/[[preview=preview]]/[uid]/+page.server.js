@@ -2,12 +2,16 @@ import { error } from "@sveltejs/kit";
 import { asText } from "@prismicio/client";
 
 import { createClient } from "$lib/prismicio";
-import { CODE_BUILT_UIDS } from "$lib/code-routes";
+import { CODE_BUILT_UIDS, OTHER_ROUTE_SEGMENTS } from "$lib/code-routes";
 
 export async function load({ params, fetch, cookies }) {
   const client = createClient({ fetch, cookies });
 
-  const page = await client.getByUID("page", params.uid).catch(() => null);
+  // `vite dev` alone can serve a fixture page, for the smoke test, behind a cookie.
+  const page =
+    import.meta.env.DEV && cookies.get("msot-uid-fixture")
+      ? (await import("$lib/uid-fixture")).UID_FIXTURE
+      : await client.getByUID("page", params.uid).catch(() => null);
 
   if (!page) throw error(404, "Page not found");
 
@@ -20,9 +24,10 @@ export async function load({ params, fetch, cookies }) {
   };
 }
 
-// UIDs that have their own dedicated routes — exclude them so they aren't
-// prerendered a second time through this catch-all.
-const RESERVED_UIDS = CODE_BUILT_UIDS;
+// UIDs another route owns: a page built in code, or an address that is not a
+// page (/health, /api, …). Emitting one would fail the build, because the other
+// route answers it (#142, #149).
+const RESERVED_UIDS = [...CODE_BUILT_UIDS, ...OTHER_ROUTE_SEGMENTS];
 
 // Retired page uids: still present as Prismic docs but no longer public. Excluded
 // from prerendering so no dead/empty page ships; `/rep-login` is 301'd to the

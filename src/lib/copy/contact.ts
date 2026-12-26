@@ -2,8 +2,8 @@
 // $lib/components/FullWidth/ContactForm.svelte), editable in Prismic's
 // `contact_page` document; see $lib/content for how the fallback works. The
 // address, phone and email are the `settings` document's. Kept in code: the
-// untouched menu's sent value ("Select Interest"), the hidden bot trap's
-// label, and the error lines, which are the shared forms package's.
+// hidden bot trap's label, and the error lines, which are the shared forms
+// package's.
 import type { ContactPageDocument } from "../../../prismicio-types";
 import { rows, text } from "../content";
 

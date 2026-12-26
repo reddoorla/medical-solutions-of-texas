@@ -414,7 +414,7 @@ interface CapabilitiesPageDocumentData {
 	ecat_jit_name: prismic.KeyTextField;
 	
 	/**
-	 * ECAT, Just in Time: note after the number field in *Capabilities page*
+	 * ECAT, Just in Time: note after the number (it can't be removed: empty brings today's back) field in *Capabilities page*
 	 *
 	 * - **Field Type**: Text
 	 * - **Placeholder**: Leave empty to keep: Just in Time
@@ -436,7 +436,7 @@ interface CapabilitiesPageDocumentData {
 	ecat_dvd_name: prismic.KeyTextField;
 	
 	/**
-	 * ECAT, Direct Vendor Delivery: note after the number field in *Capabilities page*
+	 * ECAT, Direct Vendor Delivery: note after the number (it can't be removed: empty brings today's back) field in *Capabilities page*
 	 *
 	 * - **Field Type**: Text
 	 * - **Placeholder**: Leave empty to keep: Direct Vendor Delivery
@@ -458,7 +458,7 @@ interface CapabilitiesPageDocumentData {
 	fss_name: prismic.KeyTextField;
 	
 	/**
-	 * FSS: note after the number field in *Capabilities page*
+	 * FSS: note after the number (it can't be removed: empty brings today's back) field in *Capabilities page*
 	 *
 	 * - **Field Type**: Text
 	 * - **Placeholder**: Leave empty to keep: VA Schedule 65 II A
@@ -480,7 +480,7 @@ interface CapabilitiesPageDocumentData {
 	dapa_medical_name: prismic.KeyTextField;
 	
 	/**
-	 * DAPA, Medical/Surgical: note after the number field in *Capabilities page*
+	 * DAPA, Medical/Surgical: note after the number (it can't be removed: empty brings today's back) field in *Capabilities page*
 	 *
 	 * - **Field Type**: Text
 	 * - **Placeholder**: Leave empty to keep: Medical/Surgical
@@ -502,7 +502,7 @@ interface CapabilitiesPageDocumentData {
 	dapa_equipment_name: prismic.KeyTextField;
 	
 	/**
-	 * DAPA, Equipment: note after the number field in *Capabilities page*
+	 * DAPA, Equipment: note after the number (it can't be removed: empty brings today's back) field in *Capabilities page*
 	 *
 	 * - **Field Type**: Text
 	 * - **Placeholder**: Leave empty to keep: Equipment
@@ -577,7 +577,7 @@ interface CapabilitiesPageDocumentData {
 	naics_label: prismic.KeyTextField;
 	
 	/**
-	 * note after the primary NAICS code (the code is in Settings) field in *Capabilities page*
+	 * note after the primary NAICS code (the code is in Settings; the note can't be removed: empty brings today's back) field in *Capabilities page*
 	 *
 	 * - **Field Type**: Text
 	 * - **Placeholder**: Leave empty to keep: (primary)
@@ -765,7 +765,7 @@ interface ContactPageDocumentData {
 	interest_label: prismic.KeyTextField;
 	
 	/**
-	 * interest menu: what it shows before a choice (an untouched form still reports “Select Interest”) field in *Contact page*
+	 * interest menu: what it shows before a choice (an untouched form reports no interest) field in *Contact page*
 	 *
 	 * - **Field Type**: Text
 	 * - **Placeholder**: Leave empty to keep: Select Interest
@@ -1004,7 +1004,7 @@ interface HomePageDocumentData {
 	contact_button: prismic.KeyTextField;
 	
 	/**
-	 * second button (shown in capitals) field in *Home page*
+	 * second button (not shown on the page: kept for the new Capabilities PDF) field in *Home page*
 	 *
 	 * - **Field Type**: Text
 	 * - **Placeholder**: Leave empty to keep: Capabilities Statement
@@ -2190,11 +2190,11 @@ interface ProcessPageDocumentData {
 export type ProcessPageDocument<Lang extends string = string> = prismic.PrismicDocumentWithoutUID<Simplify<ProcessPageDocumentData>, "process_page", Lang>;
 
 /**
- * Item in *Resources page → the catalogs, in order. Any row with a title replaces today's two: add them back with their PDFs to keep them, typing the FSS contract number into its title*
+ * Item in *Resources page → the catalogs, in order. Any row with a title replaces today's two: add them back with their PDFs to keep them, with {fss} in the title for the FSS contract number in Settings*
  */
 export interface ResourcesPageDocumentDataCatalogsItem {
 	/**
-	 * title field in *Resources page → the catalogs, in order. Any row with a title replaces today's two: add them back with their PDFs to keep them, typing the FSS contract number into its title*
+	 * title field in *Resources page → the catalogs, in order. Any row with a title replaces today's two: add them back with their PDFs to keep them, with {fss} in the title for the FSS contract number in Settings*
 	 *
 	 * - **Field Type**: Text
 	 * - **Placeholder**: Needed for the row to show
@@ -2204,7 +2204,7 @@ export interface ResourcesPageDocumentDataCatalogsItem {
 	title: prismic.KeyTextField;
 	
 	/**
-	 * file (opens in a new tab; with no file, the title shows without a link) field in *Resources page → the catalogs, in order. Any row with a title replaces today's two: add them back with their PDFs to keep them, typing the FSS contract number into its title*
+	 * file (opens in a new tab; with no file, the title shows without a link) field in *Resources page → the catalogs, in order. Any row with a title replaces today's two: add them back with their PDFs to keep them, with {fss} in the title for the FSS contract number in Settings*
 	 *
 	 * - **Field Type**: Link to Media
 	 * - **Placeholder**: *None*
@@ -2373,7 +2373,7 @@ interface ResourcesPageDocumentData {
 	catalogs_heading: prismic.KeyTextField;
 	
 	/**
-	 * the catalogs, in order. Any row with a title replaces today's two: add them back with their PDFs to keep them, typing the FSS contract number into its title field in *Resources page*
+	 * the catalogs, in order. Any row with a title replaces today's two: add them back with their PDFs to keep them, with {fss} in the title for the FSS contract number in Settings field in *Resources page*
 	 *
 	 * - **Field Type**: Group
 	 * - **Placeholder**: *None*

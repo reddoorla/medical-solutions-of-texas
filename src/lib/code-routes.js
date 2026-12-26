@@ -15,3 +15,17 @@ export const CODE_BUILT_UIDS = [
   "privacy",
   "capabilities",
 ];
+
+// Every other first segment a route owns, none of them a page of the site. A
+// Prismic `page` with one of these uids can never be reached at its address, so
+// the catch-all skips it and the sitemap leaves it out (#149). "preview" is the
+// optional prefix of every page route. The same spec checks this list too.
+/** @type {readonly string[]} */
+export const OTHER_ROUTE_SEGMENTS = [
+  "api",
+  "dev",
+  "health",
+  "preview",
+  "sitemap.xml",
+  "slice-simulator",
+];

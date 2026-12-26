@@ -93,9 +93,9 @@ test("Contact reads the document: every field, in page order", async ({ request 
     );
   }
   expect(html).toMatch(/<textarea[^>]*placeholder="Fixture message_label"/);
-  // An untouched menu still sends "Select Interest"; a choice sends its words.
+  // An untouched menu sends nothing (#119); a choice sends its words.
   expect(html).toMatch(
-    /<option value="Select Interest"[^>]*>Fixture interest_placeholder<\/option>/,
+    /<option value="" selected="" disabled="" hidden="">Fixture interest_placeholder<\/option>/,
   );
   for (const i of [1, 2, 3]) {
     expect(html).toContain(
@@ -166,7 +166,7 @@ test("with every field empty, Contact shows today's words", async ({ request }) 
     expect(shown, w).toContain(w);
   }
   expect(html).toContain(
-    '<option value="Select Interest" selected="" hidden="">Select Interest</option>',
+    '<option value="" selected="" disabled="" hidden="">Select Interest</option>',
   );
   expect(html).toContain('<option value="DoW Contracts">DoW Contracts</option>');
   expect(html).toMatch(/<input[^>]*placeholder="Email"/);

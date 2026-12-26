@@ -52,8 +52,9 @@ export type PartnersCopy = ReturnType<typeof partnersCopy>;
  */
 export function partnersCopy(doc: PartnersPageDocument | null, logo: (file: string) => string) {
   const d = doc?.data;
-  // A logo is sized for its slot (about 208 and 256 CSS px wide), at twice
-  // that for sharp screens, as $lib/team does for headshots.
+  // A logo is sized for its widest slot, at twice that for sharp screens, as
+  // $lib/team does for headshots: about 208 CSS px for a client's, and 350 for
+  // the quote's, which Home shows larger than Partners' own 256 (#171).
   const src = (field: ImageField, w: number) => asImageSrc(field, { w }) ?? field.url;
   // A logo's company name: the row's own name, else the alt text set on the
   // image in Prismic.
@@ -67,7 +68,7 @@ export function partnersCopy(doc: PartnersPageDocument | null, logo: (file: stri
     heading_left: text(d?.heading_left, PARTNERS_COPY.heading_left),
     heading_right: text(d?.heading_right, PARTNERS_COPY.heading_right),
     testimonial_heading: text(d?.testimonial_heading, PARTNERS_COPY.testimonial_heading),
-    testimonial_logo: pair ? src(pair, 512) : logo(PARTNERS_COPY.testimonial_logo),
+    testimonial_logo: pair ? src(pair, 700) : logo(PARTNERS_COPY.testimonial_logo),
     testimonial_name: pair ? quoted : PARTNERS_COPY.testimonial_name,
     testimonial_text: text(d?.testimonial_text, PARTNERS_COPY.testimonial_text),
     partnerships_heading: text(d?.partnerships_heading, PARTNERS_COPY.partnerships_heading),

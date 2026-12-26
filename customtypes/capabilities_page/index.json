@@ -135,7 +135,7 @@
       "ecat_jit_note": {
         "type": "Text",
         "config": {
-          "label": "ECAT, Just in Time: note after the number",
+          "label": "ECAT, Just in Time: note after the number (it can't be removed: empty brings today's back)",
           "placeholder": "Leave empty to keep: Just in Time"
         }
       },
@@ -149,7 +149,7 @@
       "ecat_dvd_note": {
         "type": "Text",
         "config": {
-          "label": "ECAT, Direct Vendor Delivery: note after the number",
+          "label": "ECAT, Direct Vendor Delivery: note after the number (it can't be removed: empty brings today's back)",
           "placeholder": "Leave empty to keep: Direct Vendor Delivery"
         }
       },
@@ -163,7 +163,7 @@
       "fss_note": {
         "type": "Text",
         "config": {
-          "label": "FSS: note after the number",
+          "label": "FSS: note after the number (it can't be removed: empty brings today's back)",
           "placeholder": "Leave empty to keep: VA Schedule 65 II A"
         }
       },
@@ -177,7 +177,7 @@
       "dapa_medical_note": {
         "type": "Text",
         "config": {
-          "label": "DAPA, Medical/Surgical: note after the number",
+          "label": "DAPA, Medical/Surgical: note after the number (it can't be removed: empty brings today's back)",
           "placeholder": "Leave empty to keep: Medical/Surgical"
         }
       },
@@ -191,7 +191,7 @@
       "dapa_equipment_note": {
         "type": "Text",
         "config": {
-          "label": "DAPA, Equipment: note after the number",
+          "label": "DAPA, Equipment: note after the number (it can't be removed: empty brings today's back)",
           "placeholder": "Leave empty to keep: Equipment"
         }
       }
@@ -242,7 +242,7 @@
       "naics_primary": {
         "type": "Text",
         "config": {
-          "label": "note after the primary NAICS code (the code is in Settings)",
+          "label": "note after the primary NAICS code (the code is in Settings; the note can't be removed: empty brings today's back)",
           "placeholder": "Leave empty to keep: (primary)"
         }
       },

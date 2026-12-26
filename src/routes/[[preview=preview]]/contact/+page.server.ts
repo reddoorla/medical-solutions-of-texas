@@ -1,6 +1,5 @@
 import { error } from "@sveltejs/kit";
 import { asText } from "@prismicio/client";
-import { dev } from "$app/env";
 import * as env from "$app/env/private";
 import { createIngestAction } from "@reddoorla/maintenance/forms";
 import { replyCopyFor } from "$lib/server/reply-copy";
@@ -30,7 +29,7 @@ export const load: PageServerLoad = async ({ fetch, cookies }) => {
   // and is logged, rather than turn Contact into a 500. `vite dev` alone can
   // serve a fixture document, for the smoke test, behind a cookie.
   const copy = contactCopy(
-    dev && cookies.get("msot-contact-fixture")
+    import.meta.env.DEV && cookies.get("msot-contact-fixture")
       ? cookies.get("msot-contact-fixture") === "empty"
         ? (await import("$lib/empty-fixture")).emptyFixture("contact_page")
         : ((await import("$lib/page-fixture")).pageFixture(

@@ -1,7 +1,7 @@
 // The empty document of a custom type ($lib/empty-document), served by
 // `vite dev` alone to a request whose fixture cookie reads "empty"
 // (`msot-<page>-fixture=empty`, `msot-settings-fixture=empty`). Every server load
-// checks `dev` first, which is false in every build, so the prerendered site
+// checks `import.meta.env.DEV` first, which is false in every build, so the prerendered site
 // never reads it. Vite-only (import.meta.glob); the specs use $lib/empty-document.
 import { emptyDocument, type Model } from "$lib/empty-document";
 

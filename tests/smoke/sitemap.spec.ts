@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { readdirSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { sitemapEntries } from "../../src/lib/sitemap.js";
-import { CODE_BUILT_UIDS } from "../../src/lib/code-routes.js";
+import { CODE_BUILT_UIDS, OTHER_ROUTE_SEGMENTS } from "../../src/lib/code-routes.js";
 
 // <lastmod> only where a Prismic date is the page's content date (the `[uid]`
 // catch-all). Pages built in code carry none: production gave 2024-10-17 for
@@ -76,7 +76,21 @@ test("every page route built in code is a reserved uid", () => {
   expect([...CODE_BUILT_UIDS].sort()).toEqual([...built, "home"].sort());
   // The catch-all reserves exactly this list (#142).
   const catchAll = readFileSync(join(routes, "[[preview=preview]]/[uid]/+page.server.js"), "utf8");
-  expect(catchAll).toMatch(/const RESERVED_UIDS = CODE_BUILT_UIDS;/);
+  expect(catchAll).toMatch(
+    /const RESERVED_UIDS = \[\.\.\.CODE_BUILT_UIDS, \.\.\.OTHER_ROUTE_SEGMENTS\];/,
+  );
+  expect(catchAll).toMatch(/!RESERVED_UIDS\.includes\(page\.uid\)/);
+  // Every other first segment under src/routes is reserved too (#149): a page
+  // with that uid would fail the build. "preview" is the optional prefix.
+  const top = readdirSync(routes, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && !d.name.startsWith("["))
+    .map((d) => d.name)
+    .filter((n) => !built.includes(n));
+  expect([...OTHER_ROUTE_SEGMENTS].sort()).toEqual([...top, "preview"].sort());
+  // The sitemap leaves them out by the same list.
+  const sitemap = readFileSync(join(routes, "sitemap.xml/+server.js"), "utf8");
+  expect(sitemap).toMatch(/new Set\(\[\.\.\.RETIRED_UIDS, \.\.\.OTHER_ROUTE_SEGMENTS\]\)/);
+  expect(sitemap).toMatch(/retiredUids: UNLISTED_UIDS/);
 });
 
 test("the served sitemap gives no lastmod for any page built in code", async ({ request }) => {

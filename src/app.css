@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* Words in these are not classes: an editor's label saying "italic" would add a
+   rule no element uses, and change the stylesheet's hash (#165). */
+@source not "../customtypes";
+@source not "../docs";
+@source not "../tests";
+@source not "../prismicio-types.d.ts";
+@source not "./lib/**/*fixture*";
+@source not "./lib/content.ts";
+
 @theme {
   --breakpoint-sm: 560px;
   --breakpoint-md: 768px;

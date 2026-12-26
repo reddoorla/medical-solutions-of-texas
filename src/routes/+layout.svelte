@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { Menu, X } from "@lucide/svelte";
-  import PrismicPreview from "$lib/components/PrismicPreview.svelte";
+  import { PrismicPreview } from "@prismicio/svelte/kit";
   import { page } from "$app/state";
   import { browser } from "$app/env";
   import { repositoryName } from "$lib/prismicio";

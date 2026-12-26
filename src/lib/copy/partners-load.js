@@ -4,7 +4,7 @@
 // one place to edit). `vite dev` alone can serve a fixture document, for the
 // smoke tests, behind a cookie: a query string is refused on prerendered
 // routes, even in dev.
-import { building, dev } from "$app/env";
+import { building } from "$app/env";
 
 import { loadSingle } from "$lib/content";
 import { PARTNERS_COPY, partnersCopy } from "$lib/copy/partners";
@@ -19,7 +19,7 @@ import { PARTNERS_LOGOS } from "$lib/copy/partners-logos";
  */
 export async function loadPartnersCopy(client, cookies) {
   return partnersCopy(
-    dev && cookies.get("msot-partners-fixture")
+    import.meta.env.DEV && cookies.get("msot-partners-fixture")
       ? cookies.get("msot-partners-fixture") === "empty"
         ? (await import("$lib/empty-fixture")).emptyFixture("partners_page")
         : /** @type {import("../../../prismicio-types").PartnersPageDocument} */ (

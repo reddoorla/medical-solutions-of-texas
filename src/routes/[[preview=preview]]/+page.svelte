@@ -187,7 +187,7 @@
 <!-- The hero is server-rendered: both versions are in the HTML, swapped by CSS
      at the site's 769px breakpoint, and fade in with CSS. Until 11-05 the desktop
      line was vector lettering and both rendered only after mount. -->
-<div class="w-full h-screen">
+<div class="hero w-full h-screen">
   <div class="hero-in w-full h-full flex flex-col justify-end py-20 relative px-[4%]">
     <div class="hero-fit">
       <div class="hero-box">
@@ -201,8 +201,7 @@
         </p>
       </div>
     </div>
-    <ContentWidth class="hero-phone h-full flex flex-col justify-end py-32 relative">
-      <div class="h-24"></div>
+    <ContentWidth class="hero-phone flex flex-col relative">
       <!-- Decoration with the h1 look, not the page's heading: Home's <h1> is
            "Your Trusted Partner" below (decision 2026-11-05-1527). -->
       <p class="h1 text-mid mb-12 opacity-60"><Lines lines={copy.hero_line_phone} /></p>
@@ -634,6 +633,21 @@
   @media not all and (min-width: 769px) {
     .hero-fit {
       display: none;
+    }
+    /* The words sit 208px above the foot of the screen, and start below the
+       fixed logo, whose box ends at 98px. On a short phone (an iPhone SE, or
+       any phone with its toolbars showing) both don't fit, and the first line
+       used to slide up under the logo (reddoor-maintenance#2302). So the gap at
+       the foot gives way first, down to 48px, and then the hero grows. 572px is
+       the logo's 112px and the words' tallest, 460px, at 320px wide. */
+    .hero,
+    .hero-in {
+      height: auto;
+      min-height: 100vh;
+    }
+    .hero-in {
+      padding-top: 112px;
+      padding-bottom: clamp(48px, 100vh - 572px, 208px);
     }
   }
   @media (min-width: 769px) {
