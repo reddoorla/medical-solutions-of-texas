@@ -686,3 +686,13 @@ This merge is the bring-main step before that promotion: `main` c812560 into `st
 **Not live until the promotion.** Only labels and placeholders changed. The model workflow writes them to Prismic when `staging` reaches `main`. #236 promoted the new behaviour at 11:37am PT, while this PR was still in CI, so for now the live page has the new behaviour and editors still see the old wording. The next promotion ends that. No test pins these strings; the `prismic-codegen` job only checks that the generated types match the model.
 
 Usage: see ledger, session_013FT5PEuCiJjQ4LVrMvSy1L
+
+## 2026-12-26 — The Rule of Two fallback on /process takes the corrected wording (branch `claude/msot-207-rule-of-two`)
+
+**Why.** The live FAQ was corrected through Prismic (release dated Nov 24, published 11-25), but the code's fallback kept the old answer, and the fallback is what a visitor reads the moment an editor empties the field. The old text said the Supreme Court "affirmed" the Rule of Two (docket 14-916 reads "REVERSED and REMANDED"), that the rule covers "VA and DoW" (38 U.S.C. 8127(d) binds the VA only), that two businesses need only "exist", and it left out that service-disabled veteran-owned businesses come first. #207 lists all four.
+
+**What it says now** is the published `process_page` document's question and answer, word for word, read from the Prismic API on 12-26 before copying. Nothing a visitor sees today changes, because the document is filled.
+
+**Three specs pinned the old text**: `process-copy`, `process-text` (the answer's opening words) and `process-faq-answers` (the question). `process-text` now looks for the answer's first sentence up to "the VA must apply the Rule of Two", which takes in the part that was legally wrong before. With the old fallback restored, tests in all three go red.
+
+Usage: see ledger, session_013FT5PDUPSj8QLejkRZzf7U
