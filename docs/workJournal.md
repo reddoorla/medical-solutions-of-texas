@@ -686,3 +686,67 @@ This merge is the bring-main step before that promotion: `main` c812560 into `st
 **Not live until the promotion.** Only labels and placeholders changed. The model workflow writes them to Prismic when `staging` reaches `main`. #236 promoted the new behaviour at 11:37am PT, while this PR was still in CI, so for now the live page has the new behaviour and editors still see the old wording. The next promotion ends that. No test pins these strings; the `prismic-codegen` job only checks that the generated types match the model.
 
 Usage: see ledger, session_013FT5PEuCiJjQ4LVrMvSy1L
+
+## 2026-12-26 — The Rule of Two fallback on /process takes the corrected wording (branch `claude/msot-207-rule-of-two`)
+
+**Why.** The live FAQ was corrected through Prismic (release dated Nov 24, published 11-25), but the code's fallback kept the old answer, and the fallback is what a visitor reads the moment an editor empties the field. The old text said the Supreme Court "affirmed" the Rule of Two (docket 14-916 reads "REVERSED and REMANDED"), that the rule covers "VA and DoW" (38 U.S.C. 8127(d) binds the VA only), that two businesses need only "exist", and it left out that service-disabled veteran-owned businesses come first. #207 lists all four.
+
+**What it says now** is the published `process_page` document's question and answer, word for word, read from the Prismic API on 12-26 before copying. Nothing a visitor sees today changes, because the document is filled.
+
+**Three specs pinned the old text**: `process-copy`, `process-text` (the answer's opening words) and `process-faq-answers` (the question). `process-text` now looks for the answer's first sentence up to "the VA must apply the Rule of Two", which takes in the part that was legally wrong before. With the old fallback restored, tests in all three go red.
+
+Usage: see ledger, session_013FT5PDUPSj8QLejkRZzf7U
+
+## 2026-12-26 — Home's phone headline clears the logo, and ten small issues with it (branch `claude/msot-site-fixes`)
+
+**The headline.** On short phones Home's headline started under the fixed logo. Measured on production: at 375×667 the words began 24px from the top, at 390×664 21px, at 320×658 6px above the screen, while the logo's box ends at 98px. At 390×844 it was clear, which is why a check at that size alone missed it. The block was as tall as the screen with the words pushed to the bottom, so a short screen pushed them up. The words now start 112px down at the least, the space below them gives way first (208px down to 48px), and the hero grows past the screen only when the words need it.
+
+**The interest menu** (#119, the operator, 12-26: blank when nothing is chosen). An untouched form no longer sends "Select Interest". On an iPhone the placeholder is still listed, greyed out, and can't be picked: iOS ignores `hidden` on an option.
+
+**The footer** (#83). The "|" before "Privacy Policy" is typed in Prismic's copyright line, so it is taken off the end and drawn apart. Below 768px the link takes its own line and the "|" goes.
+
+**Prismic pages** (#125, #149, #152). A `page` document built from slices now has the footer, is tested, and can't take an address the site's own routes use. The site's copy of `PrismicPreview` is gone; the package's own loads the version 5 toolbar.
+
+**The build** (#160, #165). The `vite dev` fixtures were in the server bundle, unused. The loads now check `import.meta.env.DEV`, which the bundler can drop, where `dev` from `$app/env` was not. The stylesheet no longer takes class names from the Prismic models, the docs or the tests.
+
+**Smaller ones.** A Resources catalog title fills `{fss}` from a document as it does from code (#178). Home's partner logo is asked for at 700px (#171). A text `src` with a phone image is a type error (#183). Labels in Prismic say which notes can't be blanked, and that Home's second button isn't shown (#165, #217); the model workflow writes those when `staging` reaches `main`.
+
+## 2026-12-26 — The test gaps the reviews had filed (branch `claude/msot-test-gaps`)
+
+**Why.** Twelve open issues each named something no test would notice breaking. None of them changes what a visitor sees.
+
+**The contact form is now tested end to end.** Before, a contact action that threw left the whole suite green (#92), because every spec stubbed the action's answer. The form now posts to the real action, which forwards to a server the spec runs. `playwright.site.config.ts` points `FORMS_INGEST_URL` at that server for every run, which also means no test can reach the real ingest from a shell that has the real address. A post without JavaScript is covered too (#118).
+
+**What still can't be tested here.** SvelteKit's origin check doesn't run under `vite dev`, so "no origin is pinned" is read from the configuration, not from a refused post.
+
+**A console error on a failed send (#92, item 4) harms nothing.** The nightly form probe in maintenance (`src/audits/form-e2e.ts`) reads the console only for Turnstile's messages and a hydration mismatch.
+
+**The privacy check reads code, not comments** (#84). It also lists every other site the code names, so a ninth service fails until someone decides whether the policy needs a line.
+
+**WebKit runs two checks**: no page scrolls sideways (#103), and a mouse move loads Tag Manager (#144, point 3). `test:smoke` installs WebKit with its system packages. WebKit on Linux is Safari's engine, not Safari.
+
+**The site's Playwright additions have their own file.** The review ran maintenance's `sync-configs` on this branch and found it would write the shared `playwright.config.ts` over them, and the WebKit checks would go without a sound.
+
+**#140's 5px is left as it is.** About's answers start at the exact middle of the row (720.5px at 1440 wide). The old position was the uneven result of the previous flex layout.
+
+Usage: see ledger, session_013FT5PDUPSj8QLejkRZzf7U
+
+## 2026-12-26 — CodeQL on the promotion: three alerts in one new test (branch `claude/msot-uid-dom`)
+
+CodeQL runs only on pull requests into `main`, so #242 merged to `staging` without it and the promotion (#245) was the first to show three high alerts. All three were in `tests/smoke/uid-page.spec.ts`, which stripped scripts and comments from our own page with regular expressions. No visitor input reaches it and it doesn't ship, so nothing was exploitable. The test now reads the page in a browser with scripts off, which needs no stripping.
+
+Usage: see ledger, session_013FT5PDUPSj8QLejkRZzf7U
+
+## 2026-12-26 — The WebKit install gets a time limit (branch `claude/msot-webkit-install`)
+
+**What broke.** #243 made `test:smoke` install WebKit with its system packages and gave that no time limit. On the promotion (#245) one CI run spent 28 minutes 29 seconds fetching 118 MB from `azure.archive.ubuntu.com` (69 kB/s), where the other run on the same commit took 2 seconds. The tests were passing when the run was cancelled to read its log; GitHub shows no log while a job runs.
+
+**What hid it.** The runs before it were all quick. Maintenance had met the same mirror in October and written it up in its CI workflow.
+
+**The change.** `scripts/install-browsers.mjs` drops that mirror, then gives each try a limit (2, then 5 and 5 minutes). If every try fails, the run is red; WebKit is never skipped. Off CI it installs the browsers only, without asking for root.
+
+**Not covered.** The shared CI workflow (`reddoorla/.github`) installs Chromium's packages earlier in the job, from the same mirrors, and no limit on it shows in the log. It took 2 minutes in the slow run.
+
+**Not proven on GitHub:** the retry itself. It was run against stand-in `playwright` and `sudo` commands. The next slow mirror will show it.
+
+Usage: see ledger, session_013FT5PDUPSj8QLejkRZzf7U

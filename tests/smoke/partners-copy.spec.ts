@@ -65,7 +65,7 @@ test("partnersCopy: no document is today's; a filled field wins, field by field"
   );
   expect(some.testimonial_name).toBe("Acme");
   // Logos are sized for their slots, at twice the CSS width.
-  expect(some.testimonial_logo).toBe("https://images.prismic.io/msot/acme.svg?w=512");
+  expect(some.testimonial_logo).toBe("https://images.prismic.io/msot/acme.svg?w=700");
   // A row needs a name and a logo; the rows replace the whole list.
   expect(some.clients).toEqual([
     { name: "Named and pictured", logo: "https://images.prismic.io/msot/a.png?w=416" },
@@ -142,7 +142,7 @@ test("Partners reads the document: every field, in page order", async ({ request
   );
   const base = "https://images.prismic.io/msot/fixture.svg?fixture=";
   expect(pictures).toEqual([
-    { src: `${base}testimonial_logo&amp;w=512`, alt: "Fixture testimonial_name" },
+    { src: `${base}testimonial_logo&amp;w=700`, alt: "Fixture testimonial_name" },
     ...Array.from({ length: 18 }, (_, i) => ({
       src: `${base}clients-${i + 1}-logo&amp;w=416`,
       alt: `Fixture clients ${i + 1} name`,

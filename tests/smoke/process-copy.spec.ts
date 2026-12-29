@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { empty, fixtureCookie } from "./empty";
+import { addFixtureCookies, empty, fixtureCookie } from "./empty";
 import { PROCESS_COPY, processCopy } from "../../src/lib/copy/process";
 import type { ProcessPageDocument } from "../../prismicio-types";
 
@@ -49,11 +49,11 @@ test("processCopy: no document is today's wording; a filled field wins, field by
   ]);
   expect(today.faq_heading).toBe("Common Questions & Our Answers");
   expect(today.faq.map((r) => r.question)).toEqual([
-    "Why does VOSB status give priority for winning VA and DoW contracts?",
+    "Why does VOSB status give priority for winning VA contracts?",
     "What does our typical timeline look like after winning a contract?",
   ]);
   expect(today.faq[0].answer).toBe(
-    "In the 2016 Kingdomware Techs., Inc. v. United States case, the Supreme Court unanimously affirmed the Rule of Two provision of a 2006 federal law. The Rule of Two mandates that VA contracts shall be set aside for veteran-owned small businesses if at least two such businesses exist that can perform the work at a reasonable price. This results in a wide swath of contracts set aside specifically for veteran-owned businesses, ones that VOSBs, like MSOT, have priority in winning.",
+    "In the 2016 case Kingdomware Technologies, Inc. v. United States, the Supreme Court unanimously held that the VA must apply the Rule of Two, a provision of a 2006 federal law. Under the Rule of Two, the VA sets a contract aside for veteran-owned small businesses when it reasonably expects at least two of them to bid at a fair and reasonable price. Service-disabled veteran-owned businesses come first, then veteran-owned businesses like MSOT. The result is a wide swath of VA contracts set aside for veteran-owned businesses, where certified VOSBs have priority.",
   );
   expect(today.faq[1].answer).toBe(
     "The timeline for this process begins with a medical manufacturer getting approval on the ECAT, typically 45 working days or less. The next critical step is ensuring compliance and readiness for the rollout phase. Once approved, the rollout to VA facilities and military bases takes place within a concise period of seven days, making the product accessible where it is most needed. Following the initial product deployment, the process transitions into a phase med-surg equipment can be provided, ensuring smooth operations and ongoing support. Finally, the timeline extends into a phase of ongoing contract maintenance, which is carried out as needed to uphold quality and reliability throughout the duration of the agreement.",
@@ -152,9 +152,7 @@ test("Process's background video is titled from the document, once it mounts", a
   page,
   baseURL,
 }) => {
-  await page
-    .context()
-    .addCookies([{ name: "msot-process-fixture", value: "1", url: baseURL ?? "" }]);
+  await addFixtureCookies(page.context(), baseURL, "process");
   await page.route("**/player.vimeo.com/**", (r) => r.abort());
   await page.goto("/process");
   await expect(async () => {
@@ -182,7 +180,7 @@ test("with every field empty, Process shows today's words", async ({ request }) 
     "01 Kickoff and contract plan",
     "05 Contract maintenance",
     "Common Questions & Our Answers",
-    "Why does VOSB status give priority for winning VA and DoW contracts?",
+    "Why does VOSB status give priority for winning VA contracts?",
   ]) {
     expect(shown, w).toContain(w);
   }

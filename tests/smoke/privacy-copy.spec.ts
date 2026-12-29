@@ -174,6 +174,12 @@ test("fillRichText: every block's tokens filled, its spans moved, {email} linked
   // The edges. A span touching a token keeps to its own words. One covering a
   // token, or running from inside one token to inside another, takes in each
   // value. A cased {Email} is linked, and the spans come back in start order.
+  const own = (start: number, end: number) => ({
+    type: "hyperlink",
+    start,
+    end,
+    data: { link_type: "Web", url: "https://example.com/own" },
+  });
   const edges = [
     // "'s" bold, right after the token.
     { type: "paragraph", text: "{name}'s", spans: [{ type: "strong", start: 6, end: 8 }] },
@@ -193,6 +199,10 @@ test("fillRichText: every block's tokens filled, its spans moved, {email} linked
       text: "Write {Email}. later",
       spans: [{ type: "strong", start: 15, end: 20 }],
     },
+    // The editor's own links, one ending where {email} starts and one starting
+    // where it ends: neither covers the address, so it is still linked (#174).
+    { type: "paragraph", text: "Email us{email}", spans: [own(0, 8)] },
+    { type: "paragraph", text: "{email}or call", spans: [own(7, 14)] },
   ] as unknown as RichTextField;
   const link = (start: number, end: number) => ({
     type: "hyperlink",
@@ -214,6 +224,8 @@ test("fillRichText: every block's tokens filled, its spans moved, {email} linked
       text: "Write a@b.co. later",
       spans: [link(6, 12), { type: "strong", start: 14, end: 19 }],
     },
+    { type: "paragraph", text: "Email usa@b.co", spans: [own(0, 8), link(8, 14)] },
+    { type: "paragraph", text: "a@b.coor call", spans: [link(0, 6), own(6, 13)] },
   ]);
 });
 

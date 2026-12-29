@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { empty, fixtureCookie } from "./empty";
+import { addFixtureCookies, empty, fixtureCookie } from "./empty";
 import { CONTACT_COPY, contactCopy } from "../../src/lib/copy/contact";
 import type { ContactPageDocument } from "../../prismicio-types";
 
@@ -93,9 +93,9 @@ test("Contact reads the document: every field, in page order", async ({ request 
     );
   }
   expect(html).toMatch(/<textarea[^>]*placeholder="Fixture message_label"/);
-  // An untouched menu still sends "Select Interest"; a choice sends its words.
+  // An untouched menu sends nothing (#119); a choice sends its words.
   expect(html).toMatch(
-    /<option value="Select Interest"[^>]*>Fixture interest_placeholder<\/option>/,
+    /<option value="" selected="" disabled="" hidden="">Fixture interest_placeholder<\/option>/,
   );
   for (const i of [1, 2, 3]) {
     expect(html).toContain(
@@ -120,9 +120,7 @@ test("Contact reads the document: every field, in page order", async ({ request 
 });
 
 test("Contact's sent and sending words come from the document", async ({ page, baseURL }) => {
-  await page
-    .context()
-    .addCookies([{ name: "msot-contact-fixture", value: "1", url: baseURL ?? "" }]);
+  await addFixtureCookies(page.context(), baseURL, "contact");
   // Hold the form's POST, to see the button while it sends, then answer it as
   // SvelteKit's action would on success.
   let release: () => void = () => {};
@@ -166,7 +164,7 @@ test("with every field empty, Contact shows today's words", async ({ request }) 
     expect(shown, w).toContain(w);
   }
   expect(html).toContain(
-    '<option value="Select Interest" selected="" hidden="">Select Interest</option>',
+    '<option value="" selected="" disabled="" hidden="">Select Interest</option>',
   );
   expect(html).toContain('<option value="DoW Contracts">DoW Contracts</option>');
   expect(html).toMatch(/<input[^>]*placeholder="Email"/);

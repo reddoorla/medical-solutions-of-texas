@@ -3,7 +3,7 @@ import { createClient } from "$lib/prismicio";
 // the sitemap stays in lockstep with the rest of the site's absolute URLs.
 import { SITE_URL } from "$lib/site";
 import { PRIVACY_POLICY_DRAFT, PRIVACY_PATH } from "$lib/privacy/policy";
-import { CODE_BUILT_UIDS } from "$lib/code-routes";
+import { CODE_BUILT_UIDS, OTHER_ROUTE_SEGMENTS } from "$lib/code-routes";
 import { sitemapEntries } from "$lib/sitemap";
 
 // Prerendered alongside the rest of the site, so Netlify serves it as a static file.
@@ -14,6 +14,9 @@ export const prerender = true;
 // never re-advertises a URL that only 301s away.
 /** @type {Set<string>} */
 const RETIRED_UIDS = new Set(["rep-login"]);
+
+// Never listed: the retired pages, and any uid whose address another route owns.
+const UNLISTED_UIDS = new Set([...RETIRED_UIDS, ...OTHER_ROUTE_SEGMENTS]);
 
 // Routes written in code, not Prismic: each decides its own listing, whether or
 // not a Prismic doc shares its uid. The Privacy Policy is listed once it
@@ -31,7 +34,7 @@ export async function GET({ fetch }) {
     siteUrl: SITE_URL,
     codeRoutes: CODE_ROUTES,
     codeBuiltUids: CODE_BUILT_UIDS,
-    retiredUids: RETIRED_UIDS,
+    retiredUids: UNLISTED_UIDS,
   }).map(
     ({ loc, lastmod }) =>
       `  <url>\n    <loc>${loc}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ""}\n  </url>`,

@@ -51,11 +51,43 @@ test("choosing an interest submits it as the `select` field", async ({ page }) =
   expect(submittedField(request, "select")).toBe("DoW Contracts");
 });
 
-test("an untouched select still submits `select=Select Interest`, as svelte-select's hidden input did", async ({
-  page,
-}) => {
+// The operator, 2026-12-26 (#119): an untouched menu arrives blank. Until then it
+// sent the words "Select Interest", as if they were an answer.
+test("an untouched select submits no interest at all", async ({ page }) => {
   const request = await submitContactForm(page);
-  expect(submittedField(request, "select")).toBe("Select Interest");
+  expect(submittedField(request, "message")).toBe("Contact select test");
+  expect(submittedField(request, "select")).toBeNull();
+});
+
+test("a choice worded exactly like the placeholder is still sent as a choice", async ({ page }) => {
+  // #165 item 1: the two used to post the same value.
+  await page.goto("/contact", { waitUntil: "networkidle" });
+  const values = await page.locator('select[name="select"]').evaluate((el: HTMLSelectElement) => {
+    const sent = () => new FormData(el.form!).get("select");
+    const untouched = sent();
+    el.add(new Option("Select Interest"));
+    el.selectedIndex = el.options.length - 1;
+    return { untouched, chosen: sent() };
+  });
+  expect(values).toEqual({ untouched: null, chosen: "Select Interest" });
+});
+
+test("the placeholder is what the menu shows first, and it can't be picked", async ({ page }) => {
+  await page.goto("/contact", { waitUntil: "networkidle" });
+  const first = await page
+    .locator('select[name="select"]')
+    .evaluate(({ selectedIndex, options }: HTMLSelectElement) => {
+      const { text, value, disabled, hidden } = options[0];
+      return { selectedIndex, text, value, disabled, hidden };
+    });
+  // iOS lists an option that is only `hidden`, and lets a visitor pick it.
+  expect(first).toEqual({
+    selectedIndex: 0,
+    text: "Select Interest",
+    value: "",
+    disabled: true,
+    hidden: true,
+  });
 });
 
 test("the select offers the three interests by name", async ({ page }) => {

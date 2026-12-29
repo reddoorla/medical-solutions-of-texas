@@ -156,6 +156,7 @@ test("the khaki logo keys off the route, not the page title", async ({ page }) =
     ["/resources", true],
     ["/contact", true],
     ["/about", false],
+    ["/capabilities", false],
   ] as const) {
     await page.goto(path, { waitUntil: "networkidle" });
     const src = await page.locator('img[alt="msot logo"]').first().getAttribute("src");

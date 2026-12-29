@@ -60,9 +60,9 @@ export const PROCESS_COPY = {
   faq_heading: "Common Questions & Our Answers",
   faq: [
     {
-      question: "Why does VOSB status give priority for winning VA and DoW contracts?",
+      question: "Why does VOSB status give priority for winning VA contracts?",
       answer:
-        "In the 2016 Kingdomware Techs., Inc. v. United States case, the Supreme Court unanimously affirmed the Rule of Two provision of a 2006 federal law. The Rule of Two mandates that VA contracts shall be set aside for veteran-owned small businesses if at least two such businesses exist that can perform the work at a reasonable price. This results in a wide swath of contracts set aside specifically for veteran-owned businesses, ones that VOSBs, like MSOT, have priority in winning.",
+        "In the 2016 case Kingdomware Technologies, Inc. v. United States, the Supreme Court unanimously held that the VA must apply the Rule of Two, a provision of a 2006 federal law. Under the Rule of Two, the VA sets a contract aside for veteran-owned small businesses when it reasonably expects at least two of them to bid at a fair and reasonable price. Service-disabled veteran-owned businesses come first, then veteran-owned businesses like MSOT. The result is a wide swath of VA contracts set aside for veteran-owned businesses, where certified VOSBs have priority.",
     },
     {
       question: "What does our typical timeline look like after winning a contract?",

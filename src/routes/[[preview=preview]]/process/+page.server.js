@@ -1,5 +1,5 @@
 import { error } from "@sveltejs/kit";
-import { building, dev } from "$app/env";
+import { building } from "$app/env";
 import { asText } from "@prismicio/client";
 
 import { createClient } from "$lib/prismicio";
@@ -19,7 +19,7 @@ export async function load({ fetch, cookies }) {
   // prerendered routes, even in dev.
   // "answers-2026-11-23" serves today's two questions and Marketing's five new
   // ones ($lib/fixtures/process-faq-2026-11-23), every other field empty.
-  const fixture = dev ? cookies.get("msot-process-fixture") : undefined;
+  const fixture = import.meta.env.DEV ? cookies.get("msot-process-fixture") : undefined;
   const copy = processCopy(
     fixture
       ? fixture === "empty"

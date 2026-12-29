@@ -11,15 +11,25 @@
     img: { src: string; w: number; h: number; lqip?: string };
   }
 
-  interface Props {
-    /** Plain URL string, or an imagetools `?as=run` meta object for responsive output. */
-    src?: string | Record<string, unknown>;
-    /**
-     * An imagetools `?as=run` image shown below 1024px instead of `src` (which
-     * must then be one too). A `<picture>` media query chooses, so the browser
-     * picks before hydration and fetches only the one it shows.
-     */
-    mobileSrc?: Record<string, unknown>;
+  // A mobile image needs an imagetools `src` beside it: the string `src` is a
+  // plain <img>, which can't swap. The union makes the pair a type error (#183).
+  type Images =
+    | {
+        /** Plain URL string, or an imagetools `?as=run` meta object for responsive output. */
+        src?: string | Record<string, unknown>;
+        mobileSrc?: undefined;
+      }
+    | {
+        src: Record<string, unknown>;
+        /**
+         * An imagetools `?as=run` image shown below 1024px instead of `src`. A
+         * `<picture>` media query chooses, so the browser picks before hydration
+         * and fetches only the one it shows.
+         */
+        mobileSrc: Record<string, unknown>;
+      };
+
+  type Props = Images & {
     /**
      * Where `mobileSrc` is framed below 1024px, as a CSS `object-position`.
      * There the image fills the section rather than the 16:9 cover box, so a
@@ -33,7 +43,7 @@
     backdrop?: boolean;
     class?: string;
     children?: Snippet;
-  }
+  };
 
   let {
     src = placeholder,

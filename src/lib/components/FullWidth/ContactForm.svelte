@@ -139,9 +139,10 @@
     </div>
     <!--
       A native select, replacing svelte-select (2026-11-03). The placeholder
-      option is `hidden`, not `disabled`, so an untouched form still sends
-      select=Select Interest, as the svelte-select version's hidden input did,
-      whatever words the document gives it.
+      option is `disabled` as well as `hidden`, so an untouched form sends no
+      interest at all rather than the words "Select Interest" (the operator,
+      2026-12-26, #119). iOS ignores `hidden` on an option: its picker still
+      lists the placeholder, but greyed out, and it can't be picked.
     -->
     <label class="group relative block w-full">
       <span class="sr-only">{copy.interest_label}</span>
@@ -149,7 +150,7 @@
         name="select"
         class="block w-full h-[42px] appearance-none cursor-pointer rounded-[3px] border border-transparent bg-white/80 pl-4 pr-[42px] text-dark"
       >
-        <option value="Select Interest" selected hidden>{copy.interest_placeholder}</option>
+        <option value="" selected disabled hidden>{copy.interest_placeholder}</option>
         {#each copy.interests as interest, i (i)}
           <option value={interest.option}>{interest.option}</option>
         {/each}

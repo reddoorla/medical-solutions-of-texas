@@ -1,4 +1,4 @@
-import { building, dev } from "$app/env";
+import { building } from "$app/env";
 import { createClient } from "$lib/prismicio";
 import { loadSettings, mergeIdentity } from "$lib/identity";
 import { CHROME_COPY, chromeCopy } from "$lib/copy/chrome";
@@ -11,7 +11,9 @@ export const load = async ({ cookies, fetch }) => {
   // arrive via a Prismic preview link have it set, normal visitors never do. We
   // only mount the Prismic toolbar for previewers (the toolbar sets ~21
   // third-party cookies that otherwise hit every visitor and fail Lighthouse).
-  const isPreviewSession = !!cookies.get("io.prismic.preview");
+  // The toolbar's version 5 follows a shared session with a second cookie.
+  const isPreviewSession =
+    !!cookies.get("io.prismic.preview") || !!cookies.get("io.prismic.previewSession");
 
   // Who MSOT is ($lib/identity): the `settings` document over today's wording,
   // field by field. Read once here so every page, footer and error page shows
@@ -19,16 +21,18 @@ export const load = async ({ cookies, fetch }) => {
   // can serve a fixture document, for the smoke test, behind a cookie: a query
   // string is refused on the routes that set `prerender = true`, even in dev.
   const settings =
-    dev && cookies.get("msot-settings-fixture")
+    import.meta.env.DEV && cookies.get("msot-settings-fixture")
       ? cookies.get("msot-settings-fixture") === "empty"
         ? (await import("$lib/empty-fixture")).emptyFixture("settings")
-        : (await import("$lib/settings-fixture")).SETTINGS_FIXTURE
+        : (await import("$lib/settings-fixture")).settingsFixture(
+            cookies.get("msot-settings-fixture"),
+          )
       : await loadSettings(createClient({ fetch, cookies }), { strict: building });
   const identity = mergeIdentity(settings);
   // The menu and footer words come from the same document ($lib/copy/chrome).
   // Their fixture has its own cookie, so the identity's test is unchanged.
   const chromeDoc =
-    dev && cookies.get("msot-chrome-fixture")
+    import.meta.env.DEV && cookies.get("msot-chrome-fixture")
       ? /** @type {import("../../prismicio-types").SettingsDocument} */ (
           (await import("$lib/page-fixture")).pageFixture(CHROME_COPY)
         )

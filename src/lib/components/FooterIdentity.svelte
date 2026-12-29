@@ -52,6 +52,10 @@
     naics: identity.naics,
     year: String(year),
   });
+  // The copyright template ends in "|", the separator before the privacy link.
+  // It is drawn apart from the words, so it can go where the link wraps (#83).
+  const copyright = $derived(fill(chrome.footer_copyright, tokens));
+  const SEPARATOR = /\s*\|\s*$/;
 </script>
 
 <div class="label {ink} flex flex-col gap-1" data-testid="footer-identity">
@@ -108,11 +112,15 @@
     </div>
   </details>
   <p class="label">
-    {fill(chrome.footer_copyright, tokens)}
+    <!-- Below md the two don't fit on one line: each takes its own, as the phone
+         and email do. -->
+    {copyright.replace(SEPARATOR, "")}{#if SEPARATOR.test(copyright)}<span class="max-md:hidden">
+        &nbsp;|
+      </span>{/if}
     <a
       href={PRIVACY_PATH}
       data-testid="footer-privacy-link"
-      class="label {ink} underline {linkHover}"
+      class="label {ink} underline {linkHover} max-md:block max-md:w-fit"
     >
       {chrome.privacy_link}
     </a>

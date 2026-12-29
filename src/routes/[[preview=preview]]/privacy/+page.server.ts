@@ -1,4 +1,4 @@
-import { building, dev } from "$app/env";
+import { building } from "$app/env";
 
 import { createClient } from "$lib/prismicio";
 import { loadSingle } from "$lib/content";
@@ -17,7 +17,7 @@ import type { PageServerLoad } from "./$types";
 export const load: PageServerLoad = async ({ fetch, cookies }) => {
   const client = createClient({ fetch, cookies });
   const copy = privacyCopy(
-    dev && cookies.get("msot-privacy-fixture")
+    import.meta.env.DEV && cookies.get("msot-privacy-fixture")
       ? cookies.get("msot-privacy-fixture") === "empty"
         ? (await import("$lib/empty-fixture")).emptyFixture("privacy_page")
         : ((await import("$lib/privacy/fixture")).privacyFixture(
