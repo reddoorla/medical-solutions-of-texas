@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { measure } from "@reddoorla/maintenance/smoke";
 import { emptyCookies } from "./empty";
 
 // Pin the code's wording whatever is published in Prismic (./empty).
@@ -12,8 +13,12 @@ test.beforeEach(({ context, baseURL }) => emptyCookies(context, baseURL));
 // fleet's `scrollWidth > innerWidth` check. A plain desktop context at the
 // device width has no such zoom, so the overflow shows up as
 // scrollWidth > clientWidth. Text an ancestor clips (the end-user copy's fixed
-// `w-80` at 320px) widens nothing but is still cut off, so any text past the
-// edge fails too.
+// `w-80` at 320px) widens nothing but is still cut off, so text that straddles
+// the edge fails too. Text wholly past it (a closed menu, a parked slide) and
+// text the browser does not paint are not cuts.
+//
+// measure() is the fleet's shared check (reddoorla/reddoor-maintenance#1934), which
+// carries fixture tests for each of these rules.
 const ROUTES = ["/", "/about", "/process", "/partners", "/resources", "/contact"];
 const WIDTHS = [320, 390, 768, 820, 1024];
 
@@ -25,23 +30,6 @@ async function gotoHydrated(page: Page, path: string) {
   await page.evaluate(() => document.fonts.ready);
 }
 
-function measure(page: Page) {
-  return page.evaluate(() => {
-    const vw = document.documentElement.clientWidth;
-    const offenders: string[] = [];
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      if (!n.textContent?.trim()) continue;
-      const range = document.createRange();
-      range.selectNodeContents(n);
-      if ([...range.getClientRects()].some((r) => r.width > 0 && r.right > vw + 1)) {
-        offenders.push(`<${n.parentElement?.tagName.toLowerCase()}> "${n.textContent.trim()}"`);
-      }
-    }
-    return { scrollWidth: document.documentElement.scrollWidth, clientWidth: vw, offenders };
-  });
-}
-
 for (const width of WIDTHS) {
   test.describe(`at ${width}px`, () => {
     test.use({ viewport: { width, height: 800 } });
@@ -49,9 +37,9 @@ for (const width of WIDTHS) {
     for (const path of ROUTES) {
       test(`${path} has no horizontal overflow`, async ({ page }) => {
         await gotoHydrated(page, path);
-        const { scrollWidth, clientWidth, offenders } = await measure(page);
+        const { scrollWidth, clientWidth, cut } = await measure(page);
         expect(scrollWidth, `page is wider than ${clientWidth}px`).toBeLessThanOrEqual(clientWidth);
-        expect(offenders, `text past the ${clientWidth}px edge`).toEqual([]);
+        expect(cut, `text past the ${clientWidth}px edge`).toEqual([]);
       });
     }
   });
