@@ -20,3 +20,4 @@ test-results/
 !.env.example
 *.log
 .reddoor-a11y/
+.reddoor-a11y-spec-*/
